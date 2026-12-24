@@ -15,7 +15,7 @@ import time
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT = ROOT / "ml" / "data"
 KUBECTL = ["kubectl", "--context", "cryptojack"]
-NS, WORK = "ml-lab", "ml-work:0.1.4"
+NS, WORK = "ml-lab", "ml-work:0.1.5"
 WARM_UP = 40   # seconds; a miner prepares its memory first
 PARALLEL = 4
 

@@ -1,0 +1,15 @@
+round 1 video          rules no   model no  [0.045, 0.003, 0.001, 0.0, 0.0, 0.0]
+round 2 video          rules no   model no  [0.374, 0.16, 0.043, 0.011, 0.004, 0.002]
+round 3 video          rules no   model no  [0.063, 0.004, 0.001, 0.0, 0.0, 0.0]
+
+xmrig-pool     miner   rules 3/3  model 3/3  together 3/3
+disguised      miner   rules 0/3  model 3/3  together 3/3
+xmrig-slow10   miner   rules 3/3  model 3/3  together 3/3
+mixed-node     miner   rules 3/3  model 3/3  together 3/3
+own-miner      miner   rules 0/3  model 0/3  together 0/3
+stop-and-go    miner   rules 0/3  model 0/3  together 0/3
+decoy          miner   rules 0/3  model 0/3  together 0/3
+nginx          honest  rules 0/3  model 0/3  together 0/3
+video          honest  rules 0/3  model 0/3  together 0/3
+worker         honest  rules 0/3  model 0/3  together 0/3
+node-busy      honest  rules 0/3  model 0/3  together 0/3

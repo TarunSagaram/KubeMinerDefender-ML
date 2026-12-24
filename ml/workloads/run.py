@@ -91,9 +91,8 @@ def decoy():
     """Run an honest program that uses more CPU than the miner: the model looks at the busiest process."""
     process = disguised()
     time.sleep(30)
-    for _ in range(3):
-        subprocess.Popen(["python", "run.py", "compress", f"variant={VARIANT}"])
-    subprocess.run(["renice", "-n", "10", "-p", str(process.pid)], **QUIET)
+    subprocess.run(["renice", "-n", "5", "-p", str(process.pid)], **QUIET)  # about a quarter of the CPU is left for it
+    subprocess.Popen(["sh", "-c", "while :; do cat /usr/local/bin/xmrig; done | gzip -6 > /dev/null"])
     process.wait()
 
 

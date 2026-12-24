@@ -2,7 +2,9 @@
 """Draw the README charts from the result CSV files, as SVG in a light and a dark version.
 Standard library only.  usage: python experiments/plot_results.py"""
 import csv
+import json
 import pathlib
+import re
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "images"
@@ -139,10 +141,63 @@ def overhead(theme):
     c.save(f"overhead-{theme}.svg")
 
 
+def training(theme):
+    text = (ROOT / "results" / "ml" / "training.txt").read_text(encoding="utf-8")
+    found = re.findall(r"epoch +(\d+)/\d+: train loss \S+ accuracy (\S+) \| validation loss \S+ accuracy (\S+)", text)
+    rows = [(int(e), 100 * float(a), 100 * float(b)) for e, a, b in found]
+    c = Chart(theme, 380, "The model while it learned",
+              "Percent of 10-second windows judged correctly, by epoch. Validation runs were not trained on.",
+              ["Training", "Validation"])
+    left, right, base, top = 60, W - 24, 320, 108
+    c.grid(left, right, base, top, 100, 25)
+
+    def px(epoch):
+        return left + 14 + (right - left - 28) * epoch / 60
+
+    for i in (0, 1):
+        xy = [(px(r[0]), base - (base - top) * r[i + 1] / 100) for r in rows]
+        c.parts.append(f'<polyline points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in xy)}" fill="none" '
+                       f'stroke="{c.t["s"][i]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>')
+        for x, y in xy:
+            c.parts.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4" fill="{c.t["s"][i]}" '
+                           f'stroke="{c.t["surface"]}" stroke-width="2"/>')
+    for epoch in range(0, 61, 10):
+        c.text(px(epoch), base + 19, str(epoch), size=12, color="muted", anchor="middle")
+    c.text((left + right) / 2, base + 42, "epoch", size=12, color="muted", anchor="middle")
+    c.save(f"ml-training-{theme}.svg")
+
+
+def attacks(theme):
+    rows = json.loads((ROOT / "results" / "ml" / "attacks.json").read_text())
+    names = {"xmrig-pool": "plain XMRig", "disguised": "renamed", "xmrig-slow10": "slowed", "mixed-node": "in a web server",
+             "own-miner": "written anew", "stop-and-go": "stop and go", "decoy": "behind a decoy"}
+    rounds = max(r["round"] for r in rows) + 1
+    c = Chart(theme, 360, "Which level catches which miner",
+              f"Rounds, out of {rounds}, in which each miner was noticed.", ["Rules only", "Model only", "Both together"])
+    left, right, base, top = 60, W - 24, 305, 118
+    c.grid(left, right, base, top, rounds, 1)
+    band = (right - left) / len(names)
+    for n, (program, label) in enumerate(names.items()):
+        mine = [r for r in rows if r["program"] == program]
+        mid = left + band * (n + 0.5)
+        for i, test in enumerate((lambda r: r["rules"], lambda r: r["model"], lambda r: r["rules"] or r["model"])):
+            value = sum(bool(test(r)) for r in mine)
+            x = mid - 32 + i * 22
+            if value:
+                c.column(x, base, 20, (base - top) * value / rounds, c.t["s"][i])
+            else:
+                c.text(x + 10, base - 6, "0", size=12, color="muted", anchor="middle")
+        c.text(mid, base + 20, label, size=12, color="muted", anchor="middle")
+    c.save(f"ml-attacks-{theme}.svg")
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     for theme in THEMES:
         cpu_used(theme)
         time_to_stop(theme)
         overhead(theme)
+        training(theme)
+        if (ROOT / "results" / "ml" / "attacks.json").exists():
+            attacks(theme)
     print("\n".join(sorted(p.name for p in OUT.glob("*.svg"))))

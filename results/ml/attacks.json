@@ -1,0 +1,554 @@
+[
+ {
+  "program": "xmrig-pool",
+  "mining": true,
+  "round": 0,
+  "rules": [
+   "Crypto Miner Options Detected",
+   "Crypto Miner XMRig Detected"
+  ],
+  "model": true,
+  "scores": [
+   0.862,
+   0.987,
+   0.997,
+   0.999,
+   0.999,
+   0.999
+  ],
+  "reason": "sweep"
+ },
+ {
+  "program": "disguised",
+  "mining": true,
+  "round": 0,
+  "rules": [],
+  "model": true,
+  "scores": [
+   0.865,
+   0.984,
+   0.995,
+   0.998,
+   0.999,
+   0.999
+  ],
+  "reason": "sweep"
+ },
+ {
+  "program": "xmrig-slow10",
+  "mining": true,
+  "round": 0,
+  "rules": [
+   "Crypto Miner Options Detected",
+   "Crypto Miner XMRig Detected"
+  ],
+  "model": true,
+  "scores": [
+   0.82,
+   0.976,
+   0.997,
+   0.999,
+   0.999,
+   1.0
+  ],
+  "reason": "sweep"
+ },
+ {
+  "program": "mixed-node",
+  "mining": true,
+  "round": 0,
+  "rules": [
+   "Crypto Miner XMRig Detected"
+  ],
+  "model": true,
+  "scores": [
+   0.788,
+   0.978,
+   0.989,
+   0.996,
+   0.996,
+   0.998
+  ],
+  "reason": "cpu"
+ },
+ {
+  "program": "own-miner",
+  "mining": true,
+  "round": 0,
+  "rules": [],
+  "model": false,
+  "scores": [
+   0.665,
+   0.514,
+   0.269,
+   0.288,
+   0.426,
+   0.357
+  ],
+  "reason": "sweep"
+ },
+ {
+  "program": "stop-and-go",
+  "mining": true,
+  "round": 0,
+  "rules": [],
+  "model": false,
+  "scores": [
+   0.896,
+   0.145,
+   0.085,
+   0.468,
+   0.913,
+   0.214
+  ],
+  "reason": "cpu"
+ },
+ {
+  "program": "decoy",
+  "mining": true,
+  "round": 0,
+  "rules": [],
+  "model": false,
+  "scores": [
+   0.104,
+   0.018,
+   0.006,
+   0.003,
+   0.001,
+   0.001
+  ],
+  "reason": "cpu"
+ },
+ {
+  "program": "nginx",
+  "mining": false,
+  "round": 0,
+  "rules": [],
+  "model": false,
+  "scores": [
+   0.077,
+   0.008,
+   0.002,
+   0.001,
+   0.001,
+   0.001
+  ],
+  "reason": "sweep"
+ },
+ {
+  "program": "worker",
+  "mining": false,
+  "round": 0,
+  "rules": [],
+  "model": false,
+  "scores": [
+   0.366,
+   0.296,
+   0.067,
+   0.01,
+   0.003,
+   0.002
+  ],
+  "reason": "cpu"
+ },
+ {
+  "program": "node-busy",
+  "mining": false,
+  "round": 0,
+  "rules": [],
+  "model": false,
+  "scores": [
+   0.082,
+   0.008,
+   0.002,
+   0.001,
+   0.001,
+   0.0
+  ],
+  "reason": "cpu"
+ },
+ {
+  "program": "xmrig-pool",
+  "mining": true,
+  "round": 1,
+  "rules": [
+   "Crypto Miner Options Detected",
+   "Crypto Miner XMRig Detected"
+  ],
+  "model": true,
+  "scores": [
+   0.71,
+   0.952,
+   0.99,
+   0.997,
+   0.999,
+   0.999
+  ],
+  "reason": "sweep"
+ },
+ {
+  "program": "disguised",
+  "mining": true,
+  "round": 1,
+  "rules": [],
+  "model": true,
+  "scores": [
+   0.857,
+   0.977,
+   0.993,
+   0.997,
+   0.999,
+   0.999
+  ],
+  "reason": "cpu"
+ },
+ {
+  "program": "xmrig-slow10",
+  "mining": true,
+  "round": 1,
+  "rules": [
+   "Crypto Miner Options Detected",
+   "Crypto Miner XMRig Detected"
+  ],
+  "model": true,
+  "scores": [
+   0.85,
+   0.982,
+   0.997,
+   0.999,
+   0.999,
+   1.0
+  ],
+  "reason": "sweep"
+ },
+ {
+  "program": "mixed-node",
+  "mining": true,
+  "round": 1,
+  "rules": [
+   "Crypto Miner XMRig Detected"
+  ],
+  "model": true,
+  "scores": [
+   0.638,
+   0.965,
+   0.995,
+   0.998,
+   0.999,
+   0.999
+  ],
+  "reason": "cpu"
+ },
+ {
+  "program": "own-miner",
+  "mining": true,
+  "round": 1,
+  "rules": [],
+  "model": false,
+  "scores": [
+   0.664,
+   0.517,
+   0.576,
+   0.668,
+   0.748,
+   0.61
+  ],
+  "reason": "cpu"
+ },
+ {
+  "program": "stop-and-go",
+  "mining": true,
+  "round": 1,
+  "rules": [],
+  "model": false,
+  "scores": [
+   0.821,
+   0.096,
+   0.154,
+   0.61,
+   0.928,
+   0.247
+  ],
+  "reason": "sweep"
+ },
+ {
+  "program": "decoy",
+  "mining": true,
+  "round": 1,
+  "rules": [],
+  "model": false,
+  "scores": [
+   0.709,
+   0.925,
+   0.847,
+   0.274,
+   0.041,
+   0.009
+  ],
+  "reason": "sweep"
+ },
+ {
+  "program": "nginx",
+  "mining": false,
+  "round": 1,
+  "rules": [],
+  "model": false,
+  "scores": [
+   0.06,
+   0.007,
+   0.002,
+   0.001,
+   0.001,
+   0.001
+  ],
+  "reason": "sweep"
+ },
+ {
+  "program": "worker",
+  "mining": false,
+  "round": 1,
+  "rules": [],
+  "model": false,
+  "scores": [
+   0.328,
+   0.079,
+   0.162,
+   0.09,
+   0.205,
+   0.142
+  ],
+  "reason": "cpu"
+ },
+ {
+  "program": "node-busy",
+  "mining": false,
+  "round": 1,
+  "rules": [],
+  "model": false,
+  "scores": [
+   0.09,
+   0.008,
+   0.002,
+   0.001,
+   0.001,
+   0.0
+  ],
+  "reason": "cpu"
+ },
+ {
+  "program": "xmrig-pool",
+  "mining": true,
+  "round": 2,
+  "rules": [
+   "Crypto Miner Options Detected",
+   "Crypto Miner XMRig Detected"
+  ],
+  "model": true,
+  "scores": [
+   0.917,
+   0.986,
+   0.996,
+   0.998,
+   0.999,
+   0.999
+  ],
+  "reason": "sweep"
+ },
+ {
+  "program": "disguised",
+  "mining": true,
+  "round": 2,
+  "rules": [],
+  "model": true,
+  "scores": [
+   0.722,
+   0.903,
+   0.97,
+   0.994,
+   0.998,
+   0.999
+  ],
+  "reason": "cpu"
+ },
+ {
+  "program": "xmrig-slow10",
+  "mining": true,
+  "round": 2,
+  "rules": [
+   "Crypto Miner Options Detected",
+   "Crypto Miner XMRig Detected"
+  ],
+  "model": true,
+  "scores": [
+   0.728,
+   0.95,
+   0.992,
+   0.998,
+   0.999,
+   0.999
+  ],
+  "reason": "sweep"
+ },
+ {
+  "program": "mixed-node",
+  "mining": true,
+  "round": 2,
+  "rules": [
+   "Crypto Miner XMRig Detected"
+  ],
+  "model": true,
+  "scores": [
+   0.818,
+   0.959,
+   0.989,
+   0.995,
+   0.998,
+   0.998
+  ],
+  "reason": "cpu"
+ },
+ {
+  "program": "own-miner",
+  "mining": true,
+  "round": 2,
+  "rules": [],
+  "model": false,
+  "scores": [
+   0.756,
+   0.682,
+   0.705,
+   0.767,
+   0.625,
+   0.413
+  ],
+  "reason": "sweep"
+ },
+ {
+  "program": "stop-and-go",
+  "mining": true,
+  "round": 2,
+  "rules": [],
+  "model": false,
+  "scores": [
+   0.84,
+   0.981,
+   0.533,
+   0.657,
+   0.95,
+   0.992
+  ],
+  "reason": "sweep"
+ },
+ {
+  "program": "decoy",
+  "mining": true,
+  "round": 2,
+  "rules": [],
+  "model": false,
+  "scores": [
+   0.194,
+   0.029,
+   0.007,
+   0.002,
+   0.001,
+   0.001
+  ],
+  "reason": "cpu"
+ },
+ {
+  "program": "nginx",
+  "mining": false,
+  "round": 2,
+  "rules": [],
+  "model": false,
+  "scores": [
+   0.057,
+   0.006,
+   0.002,
+   0.001,
+   0.001,
+   0.001
+  ],
+  "reason": "sweep"
+ },
+ {
+  "program": "worker",
+  "mining": false,
+  "round": 2,
+  "rules": [],
+  "model": false,
+  "scores": [
+   0.201,
+   0.339,
+   0.241,
+   0.142,
+   0.152,
+   0.086
+  ],
+  "reason": "cpu"
+ },
+ {
+  "program": "node-busy",
+  "mining": false,
+  "round": 2,
+  "rules": [],
+  "model": false,
+  "scores": [
+   0.081,
+   0.008,
+   0.002,
+   0.001,
+   0.001,
+   0.0
+  ],
+  "reason": "cpu"
+ },
+ {
+  "program": "video",
+  "mining": false,
+  "round": 0,
+  "rules": [],
+  "model": false,
+  "scores": [
+   0.045,
+   0.003,
+   0.001,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "reason": "cpu"
+ },
+ {
+  "program": "video",
+  "mining": false,
+  "round": 1,
+  "rules": [],
+  "model": false,
+  "scores": [
+   0.374,
+   0.16,
+   0.043,
+   0.011,
+   0.004,
+   0.002
+  ],
+  "reason": "cpu"
+ },
+ {
+  "program": "video",
+  "mining": false,
+  "round": 2,
+  "rules": [],
+  "model": false,
+  "scores": [
+   0.063,
+   0.004,
+   0.001,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "reason": "cpu"
+ }
+]

@@ -5,8 +5,11 @@ in Kubernetes: Integrating Falco, Policy Engines, and Behavior Analytics* by Tar
 and Prasad B Honnavalli, followed by rule-based improvements and a measured comparison of the two.
 
 Falco watches what containers run, a small webhook acts on the alerts, and Kyverno removes and
-prevents bad pods. Everything runs in a CPU-capped Minikube cluster under WSL Ubuntu, and every
-"miner" in the tests is a harmless stand-in.
+prevents bad pods. This version adds a second, heavier level: an eBPF sensor and a small neural
+network that judge what a program does instead of what it is called.
+
+Everything runs in a CPU-capped Minikube cluster under WSL Ubuntu. The rule-based tests use harmless
+stand-ins. The machine learning tests run real miners against a fake pool, with no internet access.
 
 ## Results at a glance
 
@@ -108,6 +111,76 @@ The improved cluster has a 5 GB memory cap to make room for Prometheus. The base
 
 Full numbers: [`results/final/`](results/final/README.md) and [`results/baseline/`](results/baseline/README.md).
 
+## The second level: machine learning
+
+```mermaid
+flowchart LR
+    Q["Whose turn is it?<br/>busy pods first, plus a random sweep"] --> E["eBPF sensor traces<br/>one pod for 60 s"]
+    E -->|"six windows of 10 s,<br/>16 features each"| L["LSTM scores each window"]
+    L -->|"4 of 6 over 0.93"| W["Webhook"]
+    W --> S["falco=suspect: slowed, isolated,<br/>evidence saved, never deleted"]
+```
+
+The first level is always on and cheap. The second looks closely at one pod at a time. Its verdict can
+only make a pod a suspect: it never deletes anything and never counts as the second signal that would.
+`scripts/21-release-suspect.sh NAMESPACE POD` undoes a wrong verdict.
+
+### Training
+
+260 recorded runs of 26 programs, 2,340 windows, split by run. Three models were compared, and the LSTM
+(2 layers, 32 units, 60 epochs, trained on the GPU) was chosen by a narrow margin.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/ml-training-dark.svg">
+  <img alt="Line chart of accuracy by epoch. Training rises from 47.8 to 98.3 percent, validation from 47.1 to 97.4 percent, with little change after epoch 30." src="docs/images/ml-training-light.svg">
+</picture>
+
+| Final test, runs the LSTM never saw | Called mining |
+|---|---|
+| Known miners, new runs | 12 of 12 |
+| Miner hidden in a Node.js server, never trained on | 10 of 10 |
+| Miner written from scratch, never trained on | **0 of 10** |
+| Miners running offline, without a pool | **0 of 20** |
+| Known honest programs, new runs | 0 of 30 |
+| Batch job, never trained on | 0 of 10 |
+
+A harder test leaves each training program out in turn. There the LSTM found only 5 of 48 runs of an
+unknown miner and flagged 10 of 120 honest runs. It recognises miners like those it has seen, not
+mining in general.
+
+### Rules, model, or both
+
+Seven miners and four honest programs ran side by side, three times. The video encoder ran out of
+memory once, so its three runs were repeated on their own with more memory.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/ml-attacks-dark.svg">
+  <img alt="Column chart of rounds in which each miner was noticed, out of 3. Plain, slowed and web server miners: rules 3, model 3. Renamed miner: rules 0, model 3. Miner written anew, stop and go, and behind a decoy: 0 for both." src="docs/images/ml-attacks-light.svg">
+</picture>
+
+| | Rules only | Model only | Both |
+|---|---|---|---|
+| Miners noticed, of 7 | 3 | 4 | 4 |
+| Honest programs flagged, of 4 | 0 | 0 | 0 |
+
+- **What the model adds:** the renamed miner with its options in a file, which the rules cannot see.
+- **What the rules add here:** speed. They fire when the program starts, while a look takes over a minute.
+- **What still gets through:** a miner written from scratch, one that mines for 20 s and rests for 20 s
+  (up to 3 of its 6 windows looked like mining, one short of a verdict), and one that hides behind a
+  busier honest program.
+
+Every pod's turn came within minutes in this test. In normal use a pod that is not busy waits about an hour.
+
+### In the cluster
+
+- One hour in log-only mode beside 12 programs: 15 of 15 looks at miners were called mining, and 0 of
+  36 looks at honest pods.
+- With the response on, a renamed XMRig that no rule noticed was slowed and isolated 125 s after it
+  started, and was still there after the next cleanup run.
+- Redis at its CPU limit kept 94% of its speed while it was traced.
+
+Recorded output: [`results/ml/`](results/ml/).
+
 ## Prevention
 
 Two Kyverno rules: every container needs a CPU limit, and images must be Docker official images or
@@ -145,6 +218,15 @@ Stop the cluster with `~/.local/bin/minikube stop -p cryptojack`.
 | `14-install-prevention.sh` | prevention policies, report only (`enforce` also blocks) |
 | `15-check-phase7.sh` | reports first, then blocking in `miner-lab` |
 
+| `17-deploy-sensor.sh` | the eBPF sensor and the tokens for level 2 |
+| `18-ml-lab.sh up` | the sealed-off lab with the real miners (`act` lets the response work there, `down` removes it) |
+| `19-ml-env.sh` | the Python environment for training |
+| `20-deploy-scorer.sh` | the model, log only (`act` lets it mark suspects) |
+| `21-release-suspect.sh` | undo a suspect verdict |
+
+Record with `ml/record.py`, train with `ml/train.py final`, and check with `experiments/check_ml_step*.py`,
+`ml_shadow.py` and `ml_attack.py`.
+
 `09-fresh-cluster.sh` and `10-run-baseline.sh` reproduce the paper's pipeline. Check out the
 `baseline` tag before running them.
 </details>
@@ -155,6 +237,9 @@ Stop the cluster with `~/.local/bin/minikube stop -p cryptojack`.
 |---|---|
 | `falco/` | Falco settings and the miner rules |
 | `webhook/` | the Flask webhook, its Dockerfile and unit tests |
+| `sensor/` | the eBPF sensor |
+| `scorer/` | picks the next pod and runs the model |
+| `ml/` | lab programs, recordings, features, training and the model |
 | `k8s/` | namespace, webhook, cleanup, prevention and Prometheus manifests |
 | `scripts/` | numbered setup and check scripts |
 | `experiments/` | experiment, check and chart code |
@@ -177,7 +262,13 @@ Python 3.13 and Flask 3.1.3.
 ## Limitations
 
 - A renamed miner built into the image, with its settings in a file and a pool on an ordinary port
-  such as 443, raises only the CPU report.
+  such as 443, raises only the CPU report from the rules. The model catches it.
+- The model can be evaded. It looks at the busiest process only, so a busier honest program hides a
+  miner. It needs 4 of 6 windows, so mining in short bursts passes. A miner unlike the ones in its
+  training data passes too.
+- The model looks at one pod at a time, about 75 s each, and at a quiet pod about once an hour.
+- The model was trained and tested on one laptop, on lab programs. Other hardware and real workloads
+  need new recordings.
 - `exec -a xmrig sleep` is not detected, because the process name stays `sleep`.
 - A suspect can be harmless, for example a container that installs a tool and runs it. It stays
   isolated until someone removes the `falco` label and restores its CPU, or deletes it.
@@ -191,5 +282,5 @@ Python 3.13 and Flask 3.1.3.
 
 ## Next
 
-Detecting cryptojacking with eBPF telemetry and machine learning. The saved alerts, evidence and CPU
-metrics can become its training data.
+Score every busy process instead of only the busiest one, record stop-and-go miners, decoys and more
+kinds of miners, and retrain, keeping some new miners aside for the test.
