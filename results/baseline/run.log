@@ -1,0 +1,25 @@
+== timing
+timing batch 1 of 2 done
+timing batch 2 of 2 done
+  start_to_webhook_ms: median 11.850000000000001, min 6.4, max 46.6, measured 20 of 20
+  webhook_to_label_ms: median 12.0, min 9.0, max 256.0, measured 20 of 20
+  start_to_delete_request_s: median 34.1, min 4.2, max 63.9, measured 20 of 20
+  start_to_pod_gone_s: median 42.2, min 12.9, max 70.7, measured 20 of 20
+== cpu
+   {'second_of_minute': 0, 'start_to_pod_gone_s': 4.5, 'cpu_seconds_used': 0.8, 'average_cpus': 0.175}
+   {'second_of_minute': 15, 'start_to_pod_gone_s': 48.0, 'cpu_seconds_used': 10.7, 'average_cpus': 0.222}
+   {'second_of_minute': 30, 'start_to_pod_gone_s': 34.2, 'cpu_seconds_used': 7.9, 'average_cpus': 0.231}
+   {'second_of_minute': 45, 'start_to_pod_gone_s': 19.9, 'cpu_seconds_used': 4.1, 'average_cpus': 0.204}
+== scenarios
+   miner found by pool address | yes | yes | yes | yes | 
+   renamed miner | no | no | no | yes | 
+   paper Figure 3: exec -a xmrig sleep | no | no | no | yes | 
+   shell opened in a normal pod | no | no | no | yes | 
+   harmless busy pod | no | no | no | yes | 
+   web server under light load | no | no | no | yes | 
+   miner in another namespace | yes | yes | no | yes | 
+   miner run by a Deployment | yes | yes | yes | yes | 3 pods created, 2 deleted, in about 140 s
+== paper
+   forged alert from another pod, this webhook | URLError <urlopen error timed out> | see next row (same pod)
+   forged alert from another pod, paper's webhook | 204 | yes
+   real shell alert replayed to paper's webhook | 204 | yes

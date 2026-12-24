@@ -12,6 +12,8 @@ Implementation of the Falco, Sidekick, webhook and Kyverno paper in WSL Ubuntu.
     scripts/06-deploy-webhook.sh  # build, unit-test and deploy the webhook (needs step 03)
     scripts/07-install-kyverno.sh # Kyverno 1.19.2 and the one-minute CleanupPolicy in miner-lab
     scripts/08-check-phase3.sh    # miner stand-in is labelled and deleted, fake alerts are refused
+    scripts/09-fresh-cluster.sh   # delete the lab cluster, rebuild it all, measure the overhead
+    scripts/10-run-baseline.sh    # baseline experiments, about 10 minutes
 
 Stop the cluster with `~/.local/bin/minikube stop -p cryptojack`.
 
@@ -30,3 +32,4 @@ Stop the cluster with `~/.local/bin/minikube stop -p cryptojack`.
 - Falco's event timestamps were about 24 s behind the clock under WSL2. Time the pipeline from
   a timestamp written inside the pod, not from the alert's `time` field.
 - Phase 3 results: `results/phase3-check.txt`.
+- Phase 4 baseline results: `results/baseline/README.md` (git tag `baseline`).

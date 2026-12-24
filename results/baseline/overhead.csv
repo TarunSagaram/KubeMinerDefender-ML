@@ -1,0 +1,3 @@
+state,average_cpu_percent_of_one_cpu,average_memory_mib
+cluster without defense,20.0,803
+with Falco, Sidekick, webhook and Kyverno,28.9,1913

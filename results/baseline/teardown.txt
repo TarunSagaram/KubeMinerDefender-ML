@@ -1,0 +1,6 @@
+Separate check, 24 December 2026: "kubectl delete" to all pods gone, grace period 1 s
+
+1 pod(s) deleted together: all gone after 5.0 s
+10 pod(s) deleted together: all gone after 10.9 s
+1 pod(s) deleted together: all gone after 5.0 s
+10 pod(s) deleted together: all gone after 9.8 s

@@ -1,0 +1,9 @@
+case,miner_rule_fired,labelled,deleted,as_expected,note
+miner found by pool address,yes,yes,yes,yes,
+renamed miner,no,no,no,yes,
+paper Figure 3: exec -a xmrig sleep,no,no,no,yes,
+shell opened in a normal pod,no,no,no,yes,
+harmless busy pod,no,no,no,yes,
+web server under light load,no,no,no,yes,
+miner in another namespace,yes,yes,no,yes,
+miner run by a Deployment,yes,yes,yes,yes,"3 pods created, 2 deleted, in about 140 s"

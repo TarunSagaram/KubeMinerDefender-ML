@@ -1,0 +1,4 @@
+case,reply,pod_deleted
+"forged alert from another pod, this webhook",URLError <urlopen error timed out>,request blocked before reaching it
+"forged alert from another pod, paper's webhook",204,yes
+real shell alert replayed to paper's webhook,204,yes
