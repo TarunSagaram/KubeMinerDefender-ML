@@ -14,15 +14,18 @@ roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kyverno-
 subjects:
 - {kind: ServiceAccount, name: kyverno-cleanup-controller, namespace: kyverno}
 ---
-# The paper's policy, placed in miner-lab so it can only delete pods there
-apiVersion: kyverno.io/v2
-kind: CleanupPolicy
+# The paper's one-minute cleanup as a DeletingPolicy. Kyverno 1.20 no longer runs CleanupPolicy.
+# It is namespaced, in miner-lab, so it can only delete pods there.
+apiVersion: policies.kyverno.io/v1
+kind: NamespacedDeletingPolicy
 metadata: {name: delete-falco-miner-pods, namespace: miner-lab}
 spec:
-  match:
-    any:
-    - resources:
-        kinds: ["Pod"]
-        selector:
-          matchLabels: {falco: miner}
   schedule: "*/1 * * * *"
+  matchConstraints:
+    resourceRules:
+    - apiGroups: [""]
+      apiVersions: ["v1"]
+      operations: ["*"]
+      resources: ["pods"]
+    objectSelector:
+      matchLabels: {falco: miner}

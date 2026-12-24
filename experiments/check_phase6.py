@@ -38,6 +38,7 @@ def main():
         b.apply(b.pod(names[key], ["sleep", "450"], deadline=480))
     b.apply(b.pod(names["busy"], ["sh", "-c", "while :; do :; done"], cpu="100m", deadline=480))
     b.wait_ready(list(names.values()))
+    b.wait_listening(names["target"], POOL_PORT)
     ip = b.k("get", "pod", "-n", b.NS, names["target"], "-o", "jsonpath={.status.podIP}").stdout.strip()
     connect = f"timeout 5 bash -c 'exec 3<>/dev/tcp/{ip}/{POOL_PORT}' 2>/dev/null"
     watch, started = b.Watch(), time.time()

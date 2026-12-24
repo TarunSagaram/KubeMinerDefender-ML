@@ -10,7 +10,7 @@ Implementation of the Falco, Sidekick, webhook and Kyverno paper in WSL Ubuntu.
     scripts/04-check-phase1.sh    # CPU cap and Falco alert check
     scripts/05-check-phase2.sh    # miner alerts reach the webhook address (only before step 06)
     scripts/06-deploy-webhook.sh  # build, unit-test and deploy the webhook (needs step 03)
-    scripts/07-install-kyverno.sh # Kyverno 1.19.2 and the one-minute CleanupPolicy in miner-lab
+    scripts/07-install-kyverno.sh # Kyverno 1.20.0 and the one-minute cleanup in miner-lab
     scripts/08-check-phase3.sh    # miner stand-in is labelled and deleted, fake alerts are refused
     scripts/09-fresh-cluster.sh   # delete the lab cluster, rebuild it all, measure the overhead
     scripts/10-run-baseline.sh    # baseline experiments, about 10 minutes
@@ -19,6 +19,7 @@ Implementation of the Falco, Sidekick, webhook and Kyverno paper in WSL Ubuntu.
     scripts/13-check-phase6.sh    # renamed miners, the suspect level and the CPU report, about 5 minutes
     scripts/14-install-prevention.sh  # prevention policies, report only ("enforce" also blocks)
     scripts/15-check-phase7.sh    # reports first, then blocking in miner-lab
+    scripts/16-run-final.sh       # fresh cluster and the final experiments, about 25 minutes
 
 Stop the cluster with `~/.local/bin/minikube stop -p cryptojack`.
 
@@ -86,3 +87,7 @@ Limits:
   `k8s/prevention-enforce.yaml` and `k8s/prevention-audit.yaml`.
 - It does not stop a miner copied into a running, approved container. Detection covers that.
 - Only pods are judged, so a Deployment with a refused image is accepted but its pods are not created.
+
+## Final results (phase 8)
+
+`results/final/README.md` compares the improved system with the paper's pipeline.

@@ -47,6 +47,13 @@ def wait_ready(names, ns=NS):
     k("wait", "-n", ns, "--for=condition=Ready", *[f"pod/{n}" for n in names], "--timeout=240s")
 
 
+def wait_listening(name, port):
+    """A container is Ready before its program listens, which takes seconds under a small CPU limit."""
+    socket = f":{port:04X} 00000000:0000 0A"  # 0A is LISTEN
+    wait_until(lambda: k("exec", "-n", NS, name, "--", "grep", "-q", socket, "/proc/net/tcp",
+                         check=False).returncode == 0, 90)
+
+
 def clear():
     for p in PROCS:
         p.kill()
@@ -81,6 +88,7 @@ class Watch:
         fields = ("{.type}|{.object.metadata.name}|{.object.metadata.deletionTimestamp}"
                   "|{.object.metadata.labels.falco}{'\\n'}")
         self.seen, self.labelled, self.deleting, self.gone = {}, {}, {}, {}
+        self.level = {}  # last falco label seen on each pod
         self.proc = subprocess.Popen(
             KUBECTL + ["get", "pods", "-A", "-l", "experiment=baseline", "--watch",
                        "--output-watch-events", "-o", "jsonpath=" + fields],
@@ -95,6 +103,8 @@ class Watch:
                 continue
             kind, name, deleting, label = parts
             self.seen.setdefault(name, now)
+            if label:
+                self.level[name] = label
             if label == "miner":
                 self.labelled.setdefault(name, now)
             if deleting:
@@ -172,7 +182,8 @@ def timing():
                          "start_to_webhook_ms": diff(got, start, 1000),
                          "webhook_to_label_ms": diff(events.get((n, "labelled")), got, 1000),
                          "start_to_delete_request_s": diff(watch.deleting.get(n), start),
-                         "start_to_pod_gone_s": diff(watch.gone.get(n), start)})
+                         "start_to_pod_gone_s": diff(watch.gone.get(n), start),
+                         "start_to_cpu_lowered_ms": diff(events.get((n, "cpu")), start, 1000)})
         watch.stop()
         clear()
         print(f"timing batch {batch + 1} of 2 done", flush=True)

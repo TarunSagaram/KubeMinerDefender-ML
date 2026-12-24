@@ -1,0 +1,3 @@
+cleanup controller: reg.kyverno.io/kyverno/cleanup-controller:v1.20.0
+removed: miner
+kept: outside, plain, suspect

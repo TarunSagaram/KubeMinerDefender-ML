@@ -1,0 +1,36 @@
+== timing
+timing batch 1 of 2 done
+timing batch 2 of 2 done
+  start_to_webhook_ms: median 6.5, min 3.5, max 102.3, measured 20 of 20
+  webhook_to_label_ms: median 103.5, min 59.0, max 382.0, measured 20 of 20
+  start_to_delete_request_s: median 29.75, min 0.9, max 57.6, measured 20 of 20
+  start_to_pod_gone_s: median 37.25, min 5.7, max 63.9, measured 20 of 20
+  start_to_cpu_lowered_ms: median 24.55, min 18.5, max 251.5, measured 20 of 20
+== cpu
+   {'second_of_minute': 0, 'start_to_cpu_lowered_ms': 25.1, 'start_to_pod_gone_s': 63.0, 'cpu_seconds_used': 0.62, 'average_cpus': 0.01}
+   {'second_of_minute': 15, 'start_to_cpu_lowered_ms': 193.7, 'start_to_pod_gone_s': 48.3, 'cpu_seconds_used': 0.54, 'average_cpus': 0.011}
+   {'second_of_minute': 30, 'start_to_cpu_lowered_ms': 22.8, 'start_to_pod_gone_s': 34.6, 'cpu_seconds_used': 0.35, 'average_cpus': 0.01}
+   {'second_of_minute': 45, 'start_to_cpu_lowered_ms': 20.4, 'start_to_pod_gone_s': 18.9, 'cpu_seconds_used': 0.22, 'average_cpus': 0.012}
+== scenarios
+   miner found by pool address | miner | yes | yes | yes | 
+   renamed miner | suspect | no | yes | yes | 
+   renamed miner that contacts a pool port | suspect | no | yes | no | 
+   program started with mining options | miner | yes | yes | yes | 
+   paper Figure 3: exec -a xmrig sleep | none | no | no | yes | 
+   shell opened in a normal pod | none | no | no | yes | 
+   harmless busy pod | none | no | no | yes | 
+   web server under light load | none | no | no | yes | 
+   miner in another namespace | miner | no | yes | yes | 
+   miner run by a Deployment | miner | yes | yes | yes | 1 pod created, 1 deleted, replicas 0, in about 140 s
+-- scenarios rerun: the first run started the pool stand-in's client before it was listening
+== scenarios
+   miner found by pool address | miner | yes | yes | yes | 
+   renamed miner | suspect | no | yes | yes | 
+   renamed miner that contacts a pool port | miner | yes | yes | yes | 
+   program started with mining options | miner | yes | yes | yes | 
+   paper Figure 3: exec -a xmrig sleep | none | no | no | yes | 
+   shell opened in a normal pod | none | no | no | yes | 
+   harmless busy pod | none | no | no | yes | 
+   web server under light load | none | no | no | yes | 
+   miner in another namespace | miner | no | yes | yes | 
+   miner run by a Deployment | miner | yes | yes | yes | 1 pod created, 1 deleted, replicas 0, in about 140 s
