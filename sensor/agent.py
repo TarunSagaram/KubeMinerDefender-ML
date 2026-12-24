@@ -45,7 +45,7 @@ def snapshot(path):
                 net[0] += int(values.split()[0])
                 net[1] += int(values.split()[8])
         break
-    return {"at": time.time(), "usage": int(stat["usage_usec"]), "user": int(stat["user_usec"]),
+    return {"at": time.monotonic(), "usage": int(stat["usage_usec"]), "user": int(stat["user_usec"]),
             "system": int(stat["system_usec"]), "throttled": int(stat.get("throttled_usec", 0)),
             "limit": None if quota == "max" else int(quota) / int(period),
             "processes": len(pids), "threads": int((path / "pids.current").read_text()),

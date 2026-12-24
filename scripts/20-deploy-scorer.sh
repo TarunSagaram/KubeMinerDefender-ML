@@ -8,8 +8,6 @@ docker build -q -t $image -f "$ROOT/scorer/Dockerfile" "$ROOT" >/dev/null
 docker run --rm --network=none -e PYTHONDONTWRITEBYTECODE=1 -v "$ROOT/scorer/tests:/app/tests:ro" $image \
   python -m unittest discover -s tests
 minikube -p "$PROFILE" image load $image
-k -n falco get secret ml-tokens >/dev/null 2>&1 ||
-  k -n falco create secret generic ml-tokens --from-literal=sensor="$(openssl rand -hex 32)" --from-literal=verdict="$(openssl rand -hex 32)"
 k apply -f "$ROOT/k8s/scorer.yaml"
 [[ $mode == shadow ]] || k -n falco set env deploy/ml-scorer ACT=true
 k -n falco rollout restart deploy/ml-scorer >/dev/null

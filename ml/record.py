@@ -15,7 +15,7 @@ import time
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT = ROOT / "ml" / "data"
 KUBECTL = ["kubectl", "--context", "cryptojack"]
-NS, WORK = "ml-lab", "ml-work:0.1.1"
+NS, WORK = "ml-lab", "ml-work:0.1.3"
 WARM_UP = 40   # seconds; a miner prepares its memory first
 PARALLEL = 4
 
@@ -24,9 +24,12 @@ WORKLOADS = {
     "xmrig-pool": (1, "miner"), "xmrig-bench": (1, "miner"),
     "xmrig-slow50": (1, "miner"), "xmrig-slow25": (1, "miner"), "xmrig-slow10": (1, "miner"),
     "other-miner": (1, "unseen"), "mixed": (1, "mixed"),
+    "cpuminer-pool": (1, "miner"), "own-miner": (1, "unseen"), "mixed-node": (1, "unseen-mixed"),
     "nginx": (0, "service"), "redis": (0, "service"), "postgres": (0, "service"), "api": (0, "service"), "idle": (0, "service"),
     "video": (0, "compute"), "compress": (0, "compute"), "compile": (0, "compute"),
-    "science": (0, "compute"), "training": (0, "compute"), "hashing": (0, "compute")}
+    "science": (0, "compute"), "training": (0, "compute"), "hashing": (0, "compute"),
+    "node-web": (0, "service"), "node-busy": (0, "compute"), "worker": (0, "compute"), "slow-compute": (0, "compute"),
+    "batch": (0, "unseen")}
 
 
 def k(*args, stdin=None, check=True, timeout=300):
@@ -71,6 +74,19 @@ def start(workload, name, run, pool_ip):
     elif workload.startswith("xmrig-slow"):
         used["slow"] = int(workload[-2:]) * cpu / 1000  # percent of the pod's limit, as percent of one CPU
         work("miner", f"slow={used['slow']}", *([f"host={pool_ip}"] if run % 2 else []))
+    elif workload in ("cpuminer-pool", "own-miner", "worker"):
+        work(workload, f"host={pool_ip}")
+    elif workload == "slow-compute":
+        used["slow"] = max(1, round([10, 25, 50][run % 3] * cpu / 1000))
+        work("slow-compute", f"slow={used['slow']}")
+    elif workload == "node-busy":
+        work("node", "kind=busy")
+    elif workload == "batch":
+        ip = pod(f"{name}-load", WORK, None, ["api"], 50, "64Mi")
+        work("batch", f"host={ip}:8080")
+    elif workload in ("node-web", "mixed-node"):
+        ip = work("node", "kind=web") if workload == "node-web" else work("mixed-node", f"host={pool_ip}")
+        load(WORK, ["python", "run.py", "http-load", f"host={ip}:8080", f"rate={rate}"])
     elif workload == "mixed":
         ip = work("mixed", f"host={pool_ip}")
         load(WORK, ["python", "run.py", "http-load", f"host={ip}:8080", f"rate={rate}"])

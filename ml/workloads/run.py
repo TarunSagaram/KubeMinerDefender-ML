@@ -4,6 +4,8 @@ import http.server
 import json
 import os
 import random
+import select
+import socket
 import subprocess
 import sys
 import threading
@@ -37,6 +39,32 @@ def miner():
         time.sleep(25)
         subprocess.Popen(["cpulimit", "-p", str(process.pid), "-l", str(max(1, round(slow)))], **QUIET)
     process.wait()
+
+
+def cpuminer_pool():
+    algorithm, difficulty = [("sha256d", 0.004), ("yespower", 0.002), ("scrypt", 0.002), ("x11", 0.005)][VARIANT % 4]
+    return ["cpuminer", "-a", algorithm, "-o", f"stratum+tcp://{HOST}:443", "-u", str(difficulty), "-p", "x", "-t", THREADS]
+
+
+def own_miner():
+    """A miner nobody has seen before: a few lines of Python that hash and talk to the pool."""
+    pool = socket.create_connection((HOST, 443))
+    pool.sendall(b'{"id":1,"method":"mining.subscribe","params":[]}\n{"id":2,"method":"mining.authorize","params":["1","x"]}\n')
+    header, nonce, share = os.urandom(76), 0, time.time() + random.uniform(5, 60)
+    while True:
+        for nonce in range(nonce, nonce + 50_000):
+            hashlib.sha256(hashlib.sha256(header + nonce.to_bytes(4, "little")).digest()).digest()
+        if select.select([pool], [], [], 0)[0]:
+            header = hashlib.sha256(pool.recv(65536)).digest() * 2 + b"0" * 12
+            nonce = 0
+        if time.time() > share:
+            pool.sendall(b'{"id":3,"method":"mining.submit","params":["1","a","b","c","d"]}\n')
+            share = time.time() + random.uniform(5, 60)
+
+
+def mixed_node():
+    subprocess.Popen(["node", "server.js", "web"])
+    forever(cpuminer_pool())
 
 
 def other_miner():
@@ -166,6 +194,46 @@ def hashing():
     passwords()
 
 
+def worker():
+    """An honest compute job that keeps a connection to its manager open: the closest look-alike of a miner."""
+    def heartbeat():
+        manager = socket.create_connection((HOST, 443))
+        while True:
+            time.sleep(random.uniform(5, 40))
+            manager.sendall(json.dumps({"id": 1, "method": "progress", "params": os.urandom(40).hex()}).encode() + b"\n")
+            manager.recv(4096)
+    threading.Thread(target=heartbeat, daemon=True).start()
+    [science, hashing, training][VARIANT % 3]()
+
+
+def batch():
+    """Fetch a piece of work over HTTP, compute on it for a while, repeat."""
+    import numpy as np
+    while True:
+        try:
+            data = urllib.request.urlopen(f"http://{HOST}/", timeout=10).read()
+        except OSError:
+            time.sleep(1)
+            continue
+        end = time.time() + random.uniform(5, 30)
+        while time.time() < end:
+            np.linalg.svd(np.random.default_rng(len(data)).random((120, 120)))
+
+
+def slow_compute():
+    """An honest program held back by the same tool that slows the miners."""
+    job = [["python", "run.py", "science"], ["ffmpeg", "-v", "quiet", "-f", "lavfi", "-i", "testsrc2=s=640x360:r=30",
+                                             "-threads", "1", "-c:v", "libx264", "-f", "null", "-"]][VARIANT % 2]
+    process = subprocess.Popen(job + ([f"variant={VARIANT // 2}"] if job[0] == "python" else []), stdin=subprocess.DEVNULL)
+    time.sleep(5)
+    subprocess.Popen(["cpulimit", "-p", str(process.pid), "-l", ARGS["slow"]], **QUIET)
+    process.wait()
+
+
+def node():
+    os.execvp("node", ["node", "server.js", ARGS["kind"]])
+
+
 def pool():
     os.execvp("python", ["python", "-u", "fake_pool.py"])
 
@@ -174,4 +242,5 @@ if __name__ == "__main__":
     os.environ.setdefault("OPENBLAS_NUM_THREADS", THREADS)
     {"miner": miner, "other-miner": other_miner, "mixed": mixed, "api": api, "http-load": http_load, "idle": idle,
      "video": video, "compress": compress, "compile": compile_code, "science": science, "training": training,
-     "hashing": hashing, "pool": pool}[sys.argv[1]]()
+     "hashing": hashing, "pool": pool, "cpuminer-pool": lambda: forever(cpuminer_pool()), "own-miner": own_miner,
+     "mixed-node": mixed_node, "worker": worker, "batch": batch, "slow-compute": slow_compute, "node": node}[sys.argv[1]]()

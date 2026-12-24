@@ -5,6 +5,7 @@ import os
 import random
 import socketserver
 import threading
+import time
 
 
 def job():
@@ -15,6 +16,12 @@ def job():
             "height": 3000000, "seed_hash": "11" * 32}
 
 
+def bitcoin_job():
+    """The same for miners that speak the older Bitcoin dialect."""
+    return [os.urandom(4).hex(), os.urandom(32).hex(), "01000000010000" + os.urandom(40).hex(), os.urandom(50).hex(),
+            [os.urandom(32).hex() for _ in range(8)], "20000000", "1d00ffff", f"{int(time.time()):08x}", True]
+
+
 class Miner(socketserver.StreamRequestHandler):
     def send(self, message):
         with self.lock:
@@ -23,12 +30,13 @@ class Miner(socketserver.StreamRequestHandler):
     def new_jobs(self):
         while not self.over.wait(random.uniform(10, 40)):
             try:
-                self.send({"method": "job", "params": job()})
+                self.send({"id": None, "method": "mining.notify", "params": bitcoin_job()} if self.bitcoin
+                          else {"method": "job", "params": job()})
             except OSError:
                 return
 
     def handle(self):
-        self.lock, self.over = threading.Lock(), threading.Event()
+        self.lock, self.over, self.bitcoin = threading.Lock(), threading.Event(), False
         threading.Thread(target=self.new_jobs, daemon=True).start()
         try:
             for line in self.rfile:
@@ -40,7 +48,16 @@ class Miner(socketserver.StreamRequestHandler):
                     print("share accepted", flush=True)
                 elif method == "keepalived":
                     result = {"status": "KEEPALIVED"}
+                elif method == "mining.subscribe":
+                    self.bitcoin, result = True, [[["mining.notify", "lab"]], os.urandom(4).hex(), 4]
+                elif str(method).startswith("mining."):
+                    result = True
+                    if method == "mining.submit":
+                        print("share accepted", flush=True)
                 self.send({"id": request.get("id"), "error": None, "result": result})
+                if method == "mining.authorize":  # the user name carries the difficulty
+                    self.send({"id": None, "method": "mining.set_difficulty", "params": [float(request["params"][0])]})
+                    self.send({"id": None, "method": "mining.notify", "params": bitcoin_job()})
         except (OSError, ValueError):
             pass
         finally:
