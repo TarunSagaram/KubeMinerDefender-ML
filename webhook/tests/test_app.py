@@ -4,26 +4,78 @@ import pathlib
 import sys
 import unittest
 
+from kubernetes import client
+
 sys.path.insert(0, str(pathlib.Path(__file__).parents[1]))
 from app import create_app  # noqa: E402
 
 ALERT = json.loads((pathlib.Path(__file__).parent / "fixtures" / "miner-alert.json").read_text())
 
 
-class FakeApi:
-    def __init__(self):
-        self.patched = []
+def meta(**kwargs):
+    return client.V1ObjectMeta(**kwargs)
 
-    def patch_namespaced_pod(self, pod, ns, body):
-        self.patched.append((ns, pod, body["metadata"]["labels"]))
+
+def owner(kind, name):
+    return client.V1OwnerReference(api_version="apps/v1", kind=kind, name=name, uid="u")
+
+
+class FakeCluster:
+    """Stands in for the three Kubernetes APIs and records what the webhook asked for."""
+
+    def __init__(self, qos="Burstable", labels=None, owned=False, opted_in=False, fail=()):
+        self.calls, self.fail = [], set(fail)
+        self.opted_in = opted_in
+        self.pod = client.V1Pod(
+            metadata=meta(name="by-name", namespace="miner-lab", labels=labels,
+                          owner_references=[owner("ReplicaSet", "web-abc")] if owned else None),
+            spec=client.V1PodSpec(containers=[client.V1Container(name="main")]),
+            status=client.V1PodStatus(qos_class=qos))
+
+    def record(self, call, *details):
+        if call in self.fail:
+            raise client.ApiException(status=500)
+        self.calls.append((call, *details))
+
+    def done(self):
+        return [c[0] for c in self.calls]
+
+    def read_namespaced_pod(self, name, ns):
+        return self.pod
+
+    def patch_namespaced_pod_resize(self, name, ns, body):
+        self.record("resize", body["spec"]["containers"][0]["resources"])
+
+    def create_namespaced_network_policy(self, ns, body):
+        self.record("block", ns, body["spec"])
+
+    def read_namespaced_pod_log(self, name, ns, **kwargs):
+        return "a log line"
+
+    def create_namespaced_config_map(self, ns, body):
+        self.record("evidence", ns, body["data"])
+        return client.V1ConfigMap(metadata=meta(name="evidence-by-name-x"))
+
+    def patch_namespaced_pod(self, name, ns, body):
+        self.record("label", ns, name, body["metadata"]["labels"])
+
+    def read_namespaced_replica_set(self, name, ns):
+        return client.V1ReplicaSet(metadata=meta(name=name, owner_references=[owner("Deployment", "web")]))
+
+    def read_namespace(self, ns):
+        labels = {"miner-response/scale-owner": "true"} if self.opted_in else {}
+        return client.V1Namespace(metadata=meta(name=ns, labels=labels))
+
+    def patch_namespaced_deployment_scale(self, name, ns, body):
+        self.record("scale", name, body["spec"]["replicas"])
 
 
 class WebhookTest(unittest.TestCase):
-    def post(self, alert, token="t0ken"):
-        api = FakeApi()
-        http = create_app(api, "t0ken").test_client()
+    def post(self, alert, cluster=None, token="t0ken"):
+        cluster = cluster or FakeCluster()
+        http = create_app(cluster, cluster, cluster, "t0ken").test_client()
         headers = {"X-Falco-Token": token} if token is not None else {}
-        return http.post("/falco-alert", json=alert, headers=headers).status_code, api.patched
+        return http.post("/falco-alert", json=alert, headers=headers).status_code, cluster
 
     def altered(self, **changes):
         alert = copy.deepcopy(ALERT)
@@ -34,25 +86,52 @@ class WebhookTest(unittest.TestCase):
                 alert["output_fields"][key.replace("_", ".")] = value
         return alert
 
-    def test_real_miner_alert_labels_the_pod(self):
-        self.assertEqual(self.post(ALERT), (204, [("miner-lab", "by-name", {"falco": "miner"})]))
+    def test_miner_is_slowed_blocked_recorded_then_labelled(self):
+        status, cluster = self.post(ALERT)
+        self.assertEqual(status, 204)
+        self.assertEqual(cluster.done(), ["resize", "block", "evidence", "label"])
+        self.assertEqual(cluster.calls[0][1], {"limits": {"cpu": "10m"}, "requests": {"cpu": "5m"}})
+        self.assertEqual(cluster.calls[1][2]["policyTypes"], ["Ingress", "Egress"])
+        self.assertEqual(set(cluster.calls[2][2]), {"alert.json", "pod.json", "log-main.txt"})
+
+    def test_guaranteed_pod_keeps_request_equal_to_limit(self):
+        _, cluster = self.post(ALERT, FakeCluster(qos="Guaranteed"))
+        self.assertEqual(cluster.calls[0][1], {"limits": {"cpu": "10m"}, "requests": {"cpu": "10m"}})
+
+    def test_pod_without_resources_is_not_resized(self):
+        _, cluster = self.post(ALERT, FakeCluster(qos="BestEffort"))
+        self.assertEqual(cluster.done(), ["block", "evidence", "label"])
+
+    def test_one_failing_step_does_not_stop_the_others(self):
+        status, cluster = self.post(ALERT, FakeCluster(fail={"resize", "evidence"}))
+        self.assertEqual((status, cluster.done()), (204, ["block", "label"]))
+
+    def test_deployment_is_stopped_only_where_the_namespace_opted_in(self):
+        _, opted_in = self.post(ALERT, FakeCluster(owned=True, opted_in=True))
+        _, default = self.post(ALERT, FakeCluster(owned=True))
+        self.assertIn(("scale", "web", 0), opted_in.calls)
+        self.assertEqual(opted_in.done()[-2:], ["label", "scale"])  # evidence is saved first
+        self.assertNotIn("scale", default.done())
+
+    def test_second_alert_for_a_contained_pod_does_nothing(self):
+        status, cluster = self.post(ALERT, FakeCluster(labels={"falco": "miner"}))
+        self.assertEqual((status, cluster.done()), (204, []))
 
     def test_missing_or_wrong_token_is_refused(self):
-        self.assertEqual(self.post(ALERT, token=None), (401, []))
-        self.assertEqual(self.post(ALERT, token="guess"), (401, []))
+        for token in (None, "guess"):
+            status, cluster = self.post(ALERT, token=token)
+            self.assertEqual((status, cluster.done()), (401, []))
 
-    def test_other_rules_never_label(self):
-        self.assertEqual(self.post(self.altered(rule="Terminal shell in container")), (204, []))
-
-    def test_alert_without_pod_name_is_ignored(self):
-        self.assertEqual(self.post(self.altered(k8s_pod_name=None)), (204, []))
-
-    def test_system_namespace_is_left_alone(self):
-        self.assertEqual(self.post(self.altered(k8s_ns_name="kube-system")), (204, []))
+    def test_other_rules_unnamed_pods_and_system_namespaces_are_left_alone(self):
+        for alert in (self.altered(rule="Terminal shell in container"),
+                      self.altered(k8s_pod_name=None), self.altered(k8s_ns_name="kube-system")):
+            status, cluster = self.post(alert)
+            self.assertEqual((status, cluster.done()), (204, []))
 
     def test_empty_token_stops_startup(self):
+        cluster = FakeCluster()
         with self.assertRaises(ValueError):
-            create_app(FakeApi(), "")
+            create_app(cluster, cluster, cluster, "")
 
 
 if __name__ == "__main__":

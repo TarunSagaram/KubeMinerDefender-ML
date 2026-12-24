@@ -1,0 +1,10 @@
+PASS miner stand-in was labelled by the webhook
+PASS fake alert refused: no token got 401, wrong token got 401
+PASS another pod cannot reach the webhook (its connection to the API server works: exit 0, to the webhook: exit 124)
+PASS miner stand-in was deleted
+PASS pre-labelled pod was deleted
+PASS pod with only a shell alert was left alone
+PASS pod named in the fake alerts was left alone
+process start to webhook: 62 ms
+label delay (webhook receives to pod patched): 121 ms
+process start to pod gone: 28 s

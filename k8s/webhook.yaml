@@ -55,7 +55,7 @@ spec:
         matchLabels: {app.kubernetes.io/name: falcosidekick}
     ports: [{protocol: TCP, port: 5000}]
 ---
-# As in the paper: the webhook may read and patch pods, nothing else
+# The paper gives get and patch on pods. The rest is what containment needs.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata: {name: webhook-patch-pods}
@@ -63,10 +63,44 @@ rules:
 - apiGroups: [""]
   resources: ["pods"]
   verbs: ["get", "patch"]
+- apiGroups: [""]
+  resources: ["pods/resize"]        # lower CPU in place
+  verbs: ["patch"]
+- apiGroups: [""]
+  resources: ["pods/log"]           # evidence
+  verbs: ["get"]
+- apiGroups: [""]
+  resources: ["namespaces"]         # has this namespace opted in?
+  verbs: ["get"]
+- apiGroups: ["networking.k8s.io"]
+  resources: ["networkpolicies"]    # block labelled pods
+  verbs: ["create"]
+- apiGroups: ["apps"]
+  resources: ["replicasets"]
+  verbs: ["get"]
+- apiGroups: ["apps"]
+  resources: ["deployments/scale"]  # stop the owner, in opted-in namespaces only
+  verbs: ["patch"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata: {name: webhook-patch-pods}
 roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: webhook-patch-pods}
+subjects:
+- {kind: ServiceAccount, name: falco-webhook, namespace: falco}
+---
+# Evidence is stored as ConfigMaps in the webhook's own namespace
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: webhook-evidence, namespace: falco}
+rules:
+- apiGroups: [""]
+  resources: ["configmaps"]
+  verbs: ["create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: webhook-evidence, namespace: falco}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: webhook-evidence}
 subjects:
 - {kind: ServiceAccount, name: falco-webhook, namespace: falco}

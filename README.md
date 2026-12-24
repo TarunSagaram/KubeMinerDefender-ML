@@ -14,6 +14,7 @@ Implementation of the Falco, Sidekick, webhook and Kyverno paper in WSL Ubuntu.
     scripts/08-check-phase3.sh    # miner stand-in is labelled and deleted, fake alerts are refused
     scripts/09-fresh-cluster.sh   # delete the lab cluster, rebuild it all, measure the overhead
     scripts/10-run-baseline.sh    # baseline experiments, about 10 minutes
+    scripts/11-check-phase5.sh    # miner is slowed, isolated, recorded, and its Deployment stays down
 
 Stop the cluster with `~/.local/bin/minikube stop -p cryptojack`.
 
@@ -33,3 +34,18 @@ Stop the cluster with `~/.local/bin/minikube stop -p cryptojack`.
   a timestamp written inside the pod, not from the alert's `time` field.
 - Phase 3 results: `results/phase3-check.txt`.
 - Phase 4 baseline results: `results/baseline/README.md` (git tag `baseline`).
+
+## Containment (phase 5, `results/phase5-check.txt`)
+
+On a miner alert the webhook lowers the pod's CPU to 10m in place, blocks its network, saves the
+alert, pod definition and logs as a ConfigMap in `falco`, labels the pod, and scales the owning
+Deployment to zero if the namespace has the label `miner-response/scale-owner: "true"`.
+
+Limits:
+- A connection already open when the miner is detected stays open until the pod is deleted.
+- Network policies only add permissions, so another policy that allows the pod's traffic still applies.
+- A pod with no resources set cannot have a CPU limit added in place.
+- Evidence includes the pod definition, with any values written directly into its environment.
+
+`scripts/10-run-baseline.sh` overwrites `results/baseline/`. To reproduce the baseline, check out
+the `baseline` tag first.

@@ -3,6 +3,8 @@ apiVersion: v1
 kind: Namespace
 metadata:
   name: miner-lab
+  labels:
+    miner-response/scale-owner: "true"   # its Deployments may be scaled to zero
 ---
 apiVersion: v1
 kind: ResourceQuota

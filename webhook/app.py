@@ -1,4 +1,5 @@
-"""Label a pod falco=miner when Falco reports the miner rule. Kyverno then deletes it."""
+"""Act on Falco's miner rule: slow the pod, cut its network, keep evidence, label it for
+Kyverno to delete, and stop the Deployment that owns it where the namespace allows that."""
 import hmac
 import json
 import os
@@ -9,6 +10,11 @@ from kubernetes import client, config
 
 MINER_RULE = "Crypto Miner XMRig Detected"
 SYSTEM_NAMESPACES = {"kube-system", "kube-public", "kube-node-lease", "falco", "kyverno"}
+CONTAINED_CPU = "10m"  # the smallest limit the kernel enforces
+CONTAINED_REQUEST = "5m"
+SCALE_OPT_IN = "miner-response/scale-owner"  # namespace label, off unless set to "true"
+EVIDENCE_NAMESPACE = "falco"
+BLOCK_POLICY = "quarantine-miners"
 
 
 def log(event, **details):
@@ -16,10 +22,106 @@ def log(event, **details):
     print(json.dumps({"at": at, "event": event, **details}), flush=True)
 
 
-def create_app(api, token):
+class Responder:
+    def __init__(self, core, apps, net):
+        self.core, self.apps, self.net = core, apps, net
+
+    def limit_cpu(self, pod):
+        """Lower every container's CPU in place. Kubernetes never lets a pod change its QoS class."""
+        qos = pod.status.qos_class
+        if qos == "BestEffort":
+            return "skipped: the pod has no resources set, so none can be added"
+        # Guaranteed needs request == limit; anything else must keep them different
+        request_cpu = CONTAINED_CPU if qos == "Guaranteed" else CONTAINED_REQUEST
+        containers = [{"name": c.name, "resources": {"limits": {"cpu": CONTAINED_CPU},
+                                                     "requests": {"cpu": request_cpu}}}
+                      for c in pod.spec.containers]
+        self.core.patch_namespaced_pod_resize(pod.metadata.name, pod.metadata.namespace,
+                                              {"spec": {"containers": containers}})
+        return f"limited to {CONTAINED_CPU}"
+
+    def block_network(self, ns):
+        """Deny all traffic to and from pods labelled falco=miner in this namespace."""
+        policy = {"apiVersion": "networking.k8s.io/v1", "kind": "NetworkPolicy",
+                  "metadata": {"name": BLOCK_POLICY},
+                  "spec": {"podSelector": {"matchLabels": {"falco": "miner"}},
+                           "policyTypes": ["Ingress", "Egress"]}}
+        try:
+            self.net.create_namespaced_network_policy(ns, policy)
+        except client.ApiException as e:
+            if e.status != 409:  # 409: already there
+                raise
+        return "blocked once labelled"
+
+    def save_evidence(self, alert, pod):
+        ns, name = pod.metadata.namespace, pod.metadata.name
+        data = {"alert.json": json.dumps(alert, indent=2),
+                "pod.json": json.dumps(client.ApiClient().sanitize_for_serialization(pod), indent=2)}
+        for c in pod.spec.containers:
+            try:
+                data[f"log-{c.name}.txt"] = self.core.read_namespaced_pod_log(
+                    name, ns, container=c.name, tail_lines=200, limit_bytes=100_000) or ""
+            except client.ApiException as e:
+                data[f"log-{c.name}.txt"] = f"log not available: {e.status}"
+        saved = self.core.create_namespaced_config_map(EVIDENCE_NAMESPACE, {
+            "metadata": {"generateName": f"evidence-{name[:40]}-",
+                         "labels": {"miner-evidence": "true", "pod-namespace": ns, "pod-name": name[:63]}},
+            "data": data})
+        return saved.metadata.name
+
+    def stop_owner(self, pod):
+        ns = pod.metadata.namespace
+        replica_set = next((o for o in pod.metadata.owner_references or [] if o.kind == "ReplicaSet"), None)
+        if not replica_set:
+            return None
+        owners = self.apps.read_namespaced_replica_set(replica_set.name, ns).metadata.owner_references or []
+        deployment = next((o for o in owners if o.kind == "Deployment"), None)
+        if not deployment:
+            return None
+        if (self.core.read_namespace(ns).metadata.labels or {}).get(SCALE_OPT_IN) != "true":
+            return f"left running: namespace has not opted in ({deployment.name})"
+        self.apps.patch_namespaced_deployment_scale(deployment.name, ns, {"spec": {"replicas": 0}})
+        return f"scaled Deployment {deployment.name} to 0"
+
+    def respond(self, alert, ns, name, seen):
+        """Returns the HTTP status. A failed step is logged and the others still run."""
+        try:
+            pod = self.core.read_namespaced_pod(name, ns)
+        except client.ApiException as e:
+            log("patch_failed", status=e.status, **seen)
+            return 204 if e.status == 404 else 502  # 404: the pod is already gone
+        if (pod.metadata.labels or {}).get("falco") == "miner":
+            log("already_contained", **seen)
+            return 204
+
+        def step(event, action, *args):
+            try:
+                result = action(*args)
+            except Exception as e:  # keep going: a later step may still work
+                log(event, error=f"{type(e).__name__} {getattr(e, 'status', '')}".strip(), **seen)
+            else:
+                if result:
+                    log(event, result=result, **seen)
+
+        step("cpu", self.limit_cpu, pod)
+        step("network", self.block_network, ns)
+        step("evidence", self.save_evidence, alert, pod)  # before anything can delete the pod
+        status = 204
+        try:
+            self.core.patch_namespaced_pod(name, ns, {"metadata": {"labels": {"falco": "miner"}}})
+            log("labelled", **seen)
+        except client.ApiException as e:
+            log("patch_failed", status=e.status, **seen)
+            status = 204 if e.status == 404 else 502
+        step("owner", self.stop_owner, pod)
+        return status
+
+
+def create_app(core, apps, net, token):
     if not token:
         raise ValueError("WEBHOOK_TOKEN is empty: refusing to accept unauthenticated alerts")
     app = Flask(__name__)
+    responder = Responder(core, apps, net)
 
     @app.get("/healthz")
     def healthz():
@@ -35,7 +137,7 @@ def create_app(api, token):
         if not isinstance(alert, dict):
             return "", 400
         if alert.get("rule") != MINER_RULE:
-            return "", 204  # other rules never delete anything
+            return "", 204  # other rules never act on a pod
         fields = alert.get("output_fields") or {}
         ns, pod = fields.get("k8s.ns.name"), fields.get("k8s.pod.name")
         seen = {"namespace": ns, "pod": pod, "alert_time": alert.get("time")}
@@ -46,13 +148,7 @@ def create_app(api, token):
             log("ignored", reason="system namespace", **seen)
             return "", 204
         log("received", **seen)
-        try:
-            api.patch_namespaced_pod(pod, ns, {"metadata": {"labels": {"falco": "miner"}}})
-        except client.ApiException as e:
-            log("patch_failed", status=e.status, **seen)
-            return "", 204 if e.status == 404 else 502  # 404: the pod is already gone
-        log("labelled", **seen)
-        return "", 204
+        return "", responder.respond(alert, ns, pod, seen)
 
     return app
 
@@ -62,4 +158,5 @@ if __name__ == "__main__":
         config.load_incluster_config()
     else:
         config.load_kube_config()
-    create_app(client.CoreV1Api(), os.getenv("WEBHOOK_TOKEN", "")).run(host="0.0.0.0", port=5000)
+    create_app(client.CoreV1Api(), client.AppsV1Api(), client.NetworkingV1Api(),
+               os.getenv("WEBHOOK_TOKEN", "")).run(host="0.0.0.0", port=5000)
