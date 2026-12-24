@@ -34,6 +34,7 @@ class Responder:
         self.core, self.apps, self.net = core, apps, net
         # one alert at a time per pod, so a late weak alert cannot overwrite falco=miner
         self.locks = collections.defaultdict(threading.Lock)
+        self.contained = set()  # UIDs of pods this process contained; a pod's own label proves nothing
 
     def limit_cpu(self, pod):
         """Lower every container's CPU in place. Kubernetes never lets a pod change its QoS class."""
@@ -107,7 +108,8 @@ class Responder:
         current = (pod.metadata.labels or {}).get("falco")
         strong = alert["rule"] in STRONG_RULES
         first = (pod.metadata.annotations or {}).get(SIGNAL)
-        if current == "miner" or (current == "suspect" and not strong and alert["rule"] == first):
+        known = pod.metadata.uid in self.contained
+        if known and (current == "miner" or (current == "suspect" and not strong and alert["rule"] == first)):
             log("already_contained", level=current, **seen)
             return 204
 
@@ -120,11 +122,15 @@ class Responder:
                 if result:
                     log(event, result=result, **seen)
 
-        if current != "suspect":  # a suspect is contained already
+        # A label can come from the pod's author, so it may raise the level but never skip containment.
+        # After a webhook restart this contains a pod a second time, which is harmless.
+        if not known or not current:  # no label: someone released it since
             step("cpu", self.limit_cpu, pod)
             step("network", self.block_network, ns)
             step("evidence", self.save_evidence, alert, pod)  # before anything can delete the pod
-        level = "miner" if strong or current == "suspect" else "suspect"
+            self.contained.add(pod.metadata.uid)
+        second = current == "suspect" and alert["rule"] != first
+        level = "miner" if strong or current == "miner" or second else "suspect"
         metadata = {"labels": {"falco": level}}
         if level == "suspect":
             metadata["annotations"] = {SIGNAL: alert["rule"]}

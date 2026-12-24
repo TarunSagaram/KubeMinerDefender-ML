@@ -31,7 +31,7 @@ class FakeCluster:
         self.calls, self.fail = [], set(fail)
         self.opted_in = opted_in
         self.pod = client.V1Pod(
-            metadata=meta(name="by-name", namespace="miner-lab", labels=labels, annotations=annotations,
+            metadata=meta(name="by-name", namespace="miner-lab", uid="pod-1", labels=labels, annotations=annotations,
                           owner_references=[owner("ReplicaSet", "web-abc")] if owned else None),
             spec=client.V1PodSpec(containers=[client.V1Container(name="main")]),
             status=client.V1PodStatus(qos_class=qos))
@@ -62,6 +62,9 @@ class FakeCluster:
 
     def patch_namespaced_pod(self, name, ns, body):
         self.record("label", ns, name, body["metadata"]["labels"])
+        self.pod.metadata.labels = {**(self.pod.metadata.labels or {}), **body["metadata"]["labels"]}
+        self.pod.metadata.annotations = {**(self.pod.metadata.annotations or {}),
+                                         **body["metadata"].get("annotations", {})}
 
     def read_namespaced_replica_set(self, name, ns):
         return client.V1ReplicaSet(metadata=meta(name=name, owner_references=[owner("Deployment", "web")]))
@@ -117,12 +120,26 @@ class WebhookTest(unittest.TestCase):
         self.assertEqual(opted_in.done()[-2:], ["label", "scale"])  # evidence is saved first
         self.assertNotIn("scale", default.done())
 
-    def test_second_alert_for_a_contained_pod_does_nothing(self):
-        status, cluster = self.post(ALERT, FakeCluster(labels={"falco": "miner"}))
-        self.assertEqual((status, cluster.done()), (204, []))
+    def replay(self, *alerts, **kwargs):
+        """Send alerts to one webhook; return the cluster and what only the last alert caused."""
+        cluster = FakeCluster(**kwargs)
+        http = create_app(cluster, cluster, cluster, "t0ken").test_client()
+        for alert in alerts:
+            before = len(cluster.calls)
+            self.assertEqual(http.post("/falco-alert", json=alert, headers={"X-Falco-Token": "t0ken"}).status_code, 204)
+        return cluster, cluster.calls[before:]
 
-    def suspect(self, first=DROPPED, **kwargs):
-        return FakeCluster(labels={"falco": "suspect"}, annotations={"miner-response/first-signal": first}, **kwargs)
+    def test_second_alert_for_a_contained_pod_does_nothing(self):
+        self.assertEqual(self.replay(ALERT, ALERT)[1], [])
+
+    def test_a_label_the_pod_came_with_does_not_skip_containment(self):
+        weak = self.altered(rule=DROPPED)
+        forged = {"miner-response/first-signal": DROPPED}
+        for alert, labels, notes, level in ((ALERT, "miner", None, "miner"), (weak, "miner", None, "miner"),
+                                            (weak, "suspect", forged, "suspect"), (ALERT, "suspect", forged, "miner")):
+            _, cluster = self.post(alert, FakeCluster(labels={"falco": labels}, annotations=notes))
+            self.assertEqual(cluster.done(), ["resize", "block", "evidence", "label"])
+            self.assertEqual(cluster.calls[-1][3], {"falco": level})
 
     def test_one_weak_signal_contains_a_suspect_but_keeps_its_deployment(self):
         for rule in (DROPPED, POOL_PORT):
@@ -131,22 +148,21 @@ class WebhookTest(unittest.TestCase):
             self.assertEqual(cluster.calls[-1][3], {"falco": "suspect"})
 
     def test_the_same_weak_signal_again_does_nothing(self):
-        status, cluster = self.post(self.altered(rule=DROPPED), self.suspect())
-        self.assertEqual((status, cluster.done()), (204, []))
+        weak = self.altered(rule=DROPPED)
+        self.assertEqual(self.replay(weak, weak)[1], [])
 
     def test_a_second_kind_of_signal_turns_a_suspect_into_a_miner(self):
         for alert in (self.altered(rule=POOL_PORT), ALERT):
-            _, cluster = self.post(alert, self.suspect(owned=True, opted_in=True))
-            self.assertEqual(cluster.done(), ["label", "scale"])
-            self.assertEqual(cluster.calls[0][3], {"falco": "miner"})
+            _, calls = self.replay(self.altered(rule=DROPPED), alert, owned=True, opted_in=True)
+            self.assertEqual([c[0] for c in calls], ["label", "scale"])
+            self.assertEqual(calls[0][3], {"falco": "miner"})
 
     def test_mining_options_are_a_strong_signal(self):
         _, cluster = self.post(self.altered(rule="Crypto Miner Options Detected"))
         self.assertEqual(cluster.calls[-1][3], {"falco": "miner"})
 
     def test_a_late_weak_signal_leaves_a_miner_alone(self):
-        _, cluster = self.post(self.altered(rule=DROPPED), FakeCluster(labels={"falco": "miner"}))
-        self.assertEqual(cluster.done(), [])
+        self.assertEqual(self.replay(ALERT, self.altered(rule=DROPPED))[1], [])
 
     def test_missing_or_wrong_token_is_refused(self):
         for token in (None, "guess"):

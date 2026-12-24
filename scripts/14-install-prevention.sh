@@ -3,6 +3,7 @@
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
 k apply -f "$ROOT/k8s/miner-lab.yaml" >/dev/null
+k apply -f "$ROOT/k8s/protect-labels.yaml"
 k apply -f "$ROOT/k8s/prevention-audit.yaml"
 if [ "${1:-}" = enforce ]; then
   k apply -f "$ROOT/k8s/prevention-enforce.yaml"

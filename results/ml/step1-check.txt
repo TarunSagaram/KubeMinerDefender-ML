@@ -1,0 +1,10 @@
+PASS author cannot create a pod labelled falco=miner
+PASS author cannot create a pod labelled falco=suspect
+PASS author can create an ordinary pod
+PASS author can add another label
+PASS author cannot add the falco label
+PASS author cannot remove the falco label
+PASS author cannot set the first-signal annotation
+PASS with the policy removed, the forged pod is created
+PASS the forged pod was still contained: CPU limit 10m
+PASS its network was blocked and evidence was kept

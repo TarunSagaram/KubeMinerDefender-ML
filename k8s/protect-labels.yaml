@@ -1,0 +1,31 @@
+# Only the webhook and cluster administrators may set, change or remove the response's marks on a pod.
+# Ignore: the webhook does not trust these marks either, so a Kyverno outage must not block every pod.
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata: {name: protect-response-labels}
+spec:
+  validationActions: [Deny]
+  failurePolicy: Ignore
+  autogen: {podControllers: {controllers: []}}
+  matchConstraints:
+    resourceRules:
+    - apiGroups: [""]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["pods"]
+  variables:
+  - name: before
+    expression: >-
+      oldObject == null || !has(oldObject.metadata) ? ['', ''] :
+      [oldObject.metadata.?labels[?'falco'].orValue(''),
+       oldObject.metadata.?annotations[?'miner-response/first-signal'].orValue('')]
+  - name: after
+    expression: >-
+      [object.metadata.?labels[?'falco'].orValue(''),
+       object.metadata.?annotations[?'miner-response/first-signal'].orValue('')]
+  validations:
+  - expression: >-
+      variables.before == variables.after ||
+      request.userInfo.username == 'system:serviceaccount:falco:falco-webhook' ||
+      'system:masters' in request.userInfo.groups
+    message: only the miner response may set the falco label or the first-signal annotation
