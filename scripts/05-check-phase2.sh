@@ -2,6 +2,10 @@
 # Phase 2 check: harmless miner stand-ins reach the webhook address with pod and namespace names
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
+# Its capture pod takes the webhook's Service name, so it must not run once the webhook is deployed
+if k -n falco get deploy falco-webhook >/dev/null 2>&1; then
+  echo "The webhook is deployed. Run this check on a cluster without it." >&2; exit 1
+fi
 tmp=$(mktemp -d)
 cleanup() {
   k -n miner-lab delete pod by-name by-address figure3 at-start --ignore-not-found --grace-period=1 >/dev/null
