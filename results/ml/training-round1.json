@@ -1,0 +1,737 @@
+{
+ "logistic": {
+  "threshold": 0.5,
+  "test": {
+   "xmrig-bench": {
+    "mining": 1,
+    "windows": 18,
+    "flagged": 18,
+    "runs": 2,
+    "called": 2
+   },
+   "xmrig-pool": {
+    "mining": 1,
+    "windows": 18,
+    "flagged": 18,
+    "runs": 2,
+    "called": 2
+   },
+   "xmrig-slow10": {
+    "mining": 1,
+    "windows": 18,
+    "flagged": 18,
+    "runs": 2,
+    "called": 2
+   },
+   "xmrig-slow25": {
+    "mining": 1,
+    "windows": 18,
+    "flagged": 18,
+    "runs": 2,
+    "called": 2
+   },
+   "xmrig-slow50": {
+    "mining": 1,
+    "windows": 18,
+    "flagged": 18,
+    "runs": 2,
+    "called": 2
+   },
+   "mixed": {
+    "mining": 1,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "other-miner": {
+    "mining": 1,
+    "windows": 90,
+    "flagged": 85,
+    "runs": 10,
+    "called": 10
+   },
+   "compile": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "compress": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "hashing": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "science": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "training": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "video": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "api": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "idle": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "nginx": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "postgres": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "redis": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   }
+  },
+  "leave_one_out": {
+   "api": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "compile": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "compress": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "hashing": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "idle": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 72,
+    "runs": 10,
+    "called": 7
+   },
+   "nginx": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 36,
+    "runs": 10,
+    "called": 3
+   },
+   "postgres": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "redis": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "science": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "training": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "video": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "xmrig-bench": {
+    "mining": 1,
+    "windows": 90,
+    "flagged": 27,
+    "runs": 10,
+    "called": 3
+   },
+   "xmrig-pool": {
+    "mining": 1,
+    "windows": 90,
+    "flagged": 17,
+    "runs": 10,
+    "called": 2
+   },
+   "xmrig-slow10": {
+    "mining": 1,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "xmrig-slow25": {
+    "mining": 1,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "xmrig-slow50": {
+    "mining": 1,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   }
+  }
+ },
+ "trees": {
+  "threshold": 0.5,
+  "test": {
+   "xmrig-bench": {
+    "mining": 1,
+    "windows": 18,
+    "flagged": 18,
+    "runs": 2,
+    "called": 2
+   },
+   "xmrig-pool": {
+    "mining": 1,
+    "windows": 18,
+    "flagged": 18,
+    "runs": 2,
+    "called": 2
+   },
+   "xmrig-slow10": {
+    "mining": 1,
+    "windows": 18,
+    "flagged": 18,
+    "runs": 2,
+    "called": 2
+   },
+   "xmrig-slow25": {
+    "mining": 1,
+    "windows": 18,
+    "flagged": 18,
+    "runs": 2,
+    "called": 2
+   },
+   "xmrig-slow50": {
+    "mining": 1,
+    "windows": 18,
+    "flagged": 18,
+    "runs": 2,
+    "called": 2
+   },
+   "mixed": {
+    "mining": 1,
+    "windows": 90,
+    "flagged": 35,
+    "runs": 10,
+    "called": 4
+   },
+   "other-miner": {
+    "mining": 1,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "compile": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "compress": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "hashing": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "science": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "training": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "video": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "api": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "idle": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "nginx": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "postgres": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "redis": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   }
+  },
+  "leave_one_out": {
+   "api": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "compile": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "compress": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "hashing": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "idle": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "nginx": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "postgres": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "redis": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "science": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "training": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "video": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "xmrig-bench": {
+    "mining": 1,
+    "windows": 90,
+    "flagged": 5,
+    "runs": 10,
+    "called": 1
+   },
+   "xmrig-pool": {
+    "mining": 1,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "xmrig-slow10": {
+    "mining": 1,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "xmrig-slow25": {
+    "mining": 1,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "xmrig-slow50": {
+    "mining": 1,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   }
+  }
+ },
+ "lstm": {
+  "threshold": 0.5,
+  "test": {
+   "xmrig-bench": {
+    "mining": 1,
+    "windows": 18,
+    "flagged": 18,
+    "runs": 2,
+    "called": 2
+   },
+   "xmrig-pool": {
+    "mining": 1,
+    "windows": 18,
+    "flagged": 18,
+    "runs": 2,
+    "called": 2
+   },
+   "xmrig-slow10": {
+    "mining": 1,
+    "windows": 18,
+    "flagged": 18,
+    "runs": 2,
+    "called": 2
+   },
+   "xmrig-slow25": {
+    "mining": 1,
+    "windows": 18,
+    "flagged": 18,
+    "runs": 2,
+    "called": 2
+   },
+   "xmrig-slow50": {
+    "mining": 1,
+    "windows": 18,
+    "flagged": 18,
+    "runs": 2,
+    "called": 2
+   },
+   "mixed": {
+    "mining": 1,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "other-miner": {
+    "mining": 1,
+    "windows": 90,
+    "flagged": 84,
+    "runs": 10,
+    "called": 10
+   },
+   "compile": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "compress": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "hashing": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "science": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "training": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "video": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "api": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "idle": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "nginx": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "postgres": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "redis": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   }
+  },
+  "leave_one_out": {
+   "api": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "compile": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "compress": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "hashing": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "idle": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 66,
+    "runs": 10,
+    "called": 7
+   },
+   "nginx": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 10,
+    "runs": 10,
+    "called": 1
+   },
+   "postgres": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "redis": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "science": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "training": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "video": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "xmrig-bench": {
+    "mining": 1,
+    "windows": 90,
+    "flagged": 37,
+    "runs": 10,
+    "called": 4
+   },
+   "xmrig-pool": {
+    "mining": 1,
+    "windows": 90,
+    "flagged": 45,
+    "runs": 10,
+    "called": 5
+   },
+   "xmrig-slow10": {
+    "mining": 1,
+    "windows": 90,
+    "flagged": 4,
+    "runs": 10,
+    "called": 0
+   },
+   "xmrig-slow25": {
+    "mining": 1,
+    "windows": 90,
+    "flagged": 13,
+    "runs": 10,
+    "called": 2
+   },
+   "xmrig-slow50": {
+    "mining": 1,
+    "windows": 90,
+    "flagged": 17,
+    "runs": 10,
+    "called": 2
+   }
+  }
+ }
+}
