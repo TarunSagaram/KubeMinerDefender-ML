@@ -1,0 +1,14 @@
+// Level 2: count one container's system calls inside the kernel, and hand over totals every 10 s.
+// $1 is the container's cgroup id. curtask gives machine-wide ids: the pid builtin is 0 for another
+// container's processes, which would mix up its threads. Nothing is exported per call, which is what makes this cheap.
+tracepoint:raw_syscalls:sys_enter /cgroup == $1/ {
+  @calls[curtask->tgid, args.id] = count();
+  if (@last[curtask->pid]) { @pairs[@last[curtask->pid] - 1, args.id] = count(); }
+  @last[curtask->pid] = args.id + 1;   // 0 means "none yet", and read is system call 0
+}
+// 99 samples per second and CPU: which process and thread is really using the CPU
+profile:hz:99 /cgroup == $1/ { @cpu[curtask->tgid, curtask->pid] = count(); }
+interval:s:10 {
+  print(@calls); print(@pairs); print(@cpu); printf("window\n");
+  clear(@calls); clear(@pairs); clear(@cpu); clear(@last);
+}

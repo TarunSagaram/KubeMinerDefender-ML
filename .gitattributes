@@ -3,3 +3,4 @@
 *.yaml text eol=lf
 *.py   text eol=lf
 Dockerfile text eol=lf
+*.bt   text eol=lf

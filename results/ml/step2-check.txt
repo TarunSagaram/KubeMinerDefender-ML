@@ -1,0 +1,6 @@
+PASS 2 windows of 10 s arrived
+PASS known calls per window and process: [[1000, 3000], [1000, 3000]], expected about 1000 and 3000
+PASS same call twice in a row: [3980, 3980], expected about 3980
+PASS nothing stays attached afterwards (0 tracers running)
+  redis requests per second, untraced [14405.76, 14778.33, 13483.15], traced [12145.75, 13824.89, 13590.03]
+PASS redis at its CPU limit keeps 94% of its speed while traced

@@ -1,0 +1,44 @@
+# Level 2 sensor, one per node. Loading eBPF needs high privileges, so it gets nothing else:
+# no Kubernetes account, no network, a read-only file system, and no program running until asked.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata: {name: ml-sensor, namespace: falco}
+spec:
+  selector:
+    matchLabels: {app: ml-sensor}
+  template:
+    metadata:
+      labels: {app: ml-sensor}
+    spec:
+      automountServiceAccountToken: false
+      hostPID: true          # to read network totals of the observed container
+      terminationGracePeriodSeconds: 1
+      containers:
+      - name: sensor
+        image: ml-sensor:0.1.0
+        imagePullPolicy: Never
+        resources:
+          requests: {cpu: 20m, memory: 64Mi}
+          limits: {cpu: 500m, memory: 512Mi}
+        securityContext:
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+            add: ["BPF", "PERFMON", "SYS_RESOURCE", "SYS_PTRACE", "DAC_READ_SEARCH"]
+        volumeMounts:
+        - {name: cgroup, mountPath: /host/cgroup, readOnly: true}
+        - {name: tracing, mountPath: /sys/kernel/tracing, readOnly: true}
+        - {name: tmp, mountPath: /tmp}
+      volumes:
+      - {name: cgroup, hostPath: {path: /sys/fs/cgroup}}
+      - {name: tracing, hostPath: {path: /sys/kernel/tracing}}
+      - {name: tmp, emptyDir: {medium: Memory, sizeLimit: 16Mi}}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: ml-sensor-no-network, namespace: falco}
+spec:
+  podSelector:
+    matchLabels: {app: ml-sensor}
+  policyTypes: [Ingress, Egress]
