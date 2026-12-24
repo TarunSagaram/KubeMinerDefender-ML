@@ -1,0 +1,27 @@
+{
+  "uuid": "acea183b-7f21-4a2b-98d1-c1cc0a592059",
+  "output": "10:48:52.207829340: Critical Crypto miner detected | process=xmrig command=xmrig 2 user=root container=main container_id=e9d2b326b6b1 pod=by-name namespace=miner-lab container_id=e9d2b326b6b1 container_name=main container_image_repository=docker.io/library/debian container_image_tag=bookworm-slim k8s_pod_name=by-name k8s_ns_name=miner-lab",
+  "priority": "Critical",
+  "rule": "Crypto Miner XMRig Detected",
+  "time": "2026-12-24T10:48:52.20782934Z",
+  "output_fields": {
+    "container.id": "e9d2b326b6b1",
+    "container.image.repository": "docker.io/library/debian",
+    "container.image.tag": "bookworm-slim",
+    "container.name": "main",
+    "evt.time": 1798109332207829340,
+    "k8s.ns.name": "miner-lab",
+    "k8s.pod.name": "by-name",
+    "proc.cmdline": "xmrig 2",
+    "proc.name": "xmrig",
+    "user.name": "root"
+  },
+  "source": "syscall",
+  "tags": [
+    "",
+    "crypto",
+    "miner",
+    "xmrig"
+  ],
+  "hostname": "cryptojack"
+}

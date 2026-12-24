@@ -1,0 +1,7 @@
+Phase 2 test with Falco's default rule_matching=first (before the fix), 24 December 2026
+
+alerts received from Sidekick: 23
+FAIL by-name: miner rule did not fire; other rules: ['Drop and execute new binary in container']
+PASS by-address: miner rule fired, pod and namespace filled in; other rules: none
+FAIL at-start: miner rule did not fire; other rules: ['Drop and execute new binary in container']
+PASS figure3: miner rule did not fire; other rules: none

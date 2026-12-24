@@ -1,0 +1,11 @@
+alerts received from Sidekick: 25
+PASS by-name: miner rule fired, pod and namespace filled in; other rules: ['Drop and execute new binary in container']
+PASS by-address: miner rule fired, pod and namespace filled in; other rules: none
+PASS at-start: miner rule fired, pod and namespace filled in; other rules: ['Drop and execute new binary in container']
+PASS figure3: miner rule did not fire; other rules: none
+alerts from outside the test pods: 20
+  4 x rule='Drop and execute new binary in container' namespace=None pod=None process=mount
+  4 x rule='Drop and execute new binary in container' namespace=None pod=None process=loopback
+  4 x rule='Drop and execute new binary in container' namespace=None pod=None process=calico
+  4 x rule='Drop and execute new binary in container' namespace=None pod=None process=calico-ipam
+  4 x rule='Drop and execute new binary in container' namespace=None pod=None process=portmap

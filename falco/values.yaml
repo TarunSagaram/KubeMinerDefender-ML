@@ -4,7 +4,16 @@ driver:
 tty: true          # flush alerts to the log at once
 falco:
   json_output: true
+  # Default is "first": a built-in rule that matches earlier would hide the miner rule
+  rule_matching: all
 falcoctl:
   artifact:
     follow:
       enabled: false   # keep the rules fixed between experiment runs
+falcosidekick:
+  enabled: true      # the chart points Falco at Sidekick
+  replicaCount: 1
+  config:
+    webhook:
+      address: http://falco-webhook.falco.svc.cluster.local:5000/falco-alert
+      minimumpriority: critical
