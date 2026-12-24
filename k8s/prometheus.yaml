@@ -83,3 +83,21 @@ spec:
         configMap: {name: prometheus}
       - name: data
         emptyDir: {sizeLimit: 512Mi}
+---
+# The level 2 scorer asks which pods are busy
+apiVersion: v1
+kind: Service
+metadata: {name: prometheus, namespace: falco}
+spec:
+  selector: {app: prometheus}
+  ports: [{port: 9090, targetPort: 9090}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: prometheus-from-scorer, namespace: falco}
+spec:
+  podSelector: {matchLabels: {app: prometheus}}
+  policyTypes: [Ingress]
+  ingress:
+  - from: [{podSelector: {matchLabels: {app: ml-scorer}}}]
+    ports: [{protocol: TCP, port: 9090}]

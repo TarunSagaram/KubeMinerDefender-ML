@@ -4,6 +4,7 @@ This service can read pods and nothing else. With ACT=true it reports mining to 
 decides what to do; otherwise it only logs."""
 import hmac
 import json
+import logging
 import os
 import random
 import threading
@@ -19,7 +20,7 @@ import features
 RULE = "ML Mining Behaviour"
 SYSTEM_NAMESPACES = {"kube-system", "kube-public", "kube-node-lease", "falco", "kyverno"}
 SECONDS, NEEDED = 60, 4          # 6 windows of 10 s, at least 4 must look like mining
-SWEEP = 3600                     # every pod gets a turn about once an hour
+SWEEP = int(os.getenv("SWEEP_SECONDS", "3600"))  # every pod gets a turn about once an hour
 AGAIN = 600                      # a busy pod is looked at again after 10 minutes, not at once
 HIGH_CPU = ('sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{container!=""}[1m])) / '
             'sum by (namespace, pod) (container_spec_cpu_quota{container!=""} / container_spec_cpu_period{container!=""}) > 0.5'
@@ -154,6 +155,7 @@ def main():
         except OSError as e:
             log("report_failed", namespace=pod["namespace"], pod=pod["name"], error=str(e))
 
+    logging.getLogger("werkzeug").setLevel(logging.WARNING)  # the sensor asks every 5 seconds
     act = os.getenv("ACT") == "true"
     log("started", act=act, threshold=info["threshold"])
     queue = Queue(pods, busy, os.getenv("SKIP_NAMESPACES", "").split())

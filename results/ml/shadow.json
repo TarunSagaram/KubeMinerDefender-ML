@@ -1,0 +1,1376 @@
+{
+ "minutes": 60,
+ "pods": {
+  "ml-lab/xmrig-pool": {
+   "looks": 5,
+   "called_mining": 5,
+   "highest_score": 0.999,
+   "by": {
+    "cpu": 5
+   }
+  },
+  "ml-lab/cpuminer-pool": {
+   "looks": 5,
+   "called_mining": 5,
+   "highest_score": 0.999,
+   "by": {
+    "sweep": 1,
+    "cpu": 4
+   }
+  },
+  "ml-lab/compress": {
+   "looks": 5,
+   "called_mining": 0,
+   "highest_score": 0.404,
+   "by": {
+    "cpu": 5
+   }
+  },
+  "ml-lab/mixed-node": {
+   "looks": 5,
+   "called_mining": 5,
+   "highest_score": 0.999,
+   "by": {
+    "cpu": 5
+   }
+  },
+  "ml-lab/nginx-load": {
+   "looks": 5,
+   "called_mining": 0,
+   "highest_score": 0.147,
+   "by": {
+    "cpu": 5
+   }
+  },
+  "ml-lab/node-busy": {
+   "looks": 5,
+   "called_mining": 0,
+   "highest_score": 0.085,
+   "by": {
+    "cpu": 5
+   }
+  },
+  "ml-lab/redis-load": {
+   "looks": 4,
+   "called_mining": 0,
+   "highest_score": 0.034,
+   "by": {
+    "cpu": 4
+   }
+  },
+  "ml-lab/video": {
+   "looks": 4,
+   "called_mining": 0,
+   "highest_score": 0.063,
+   "by": {
+    "cpu": 4
+   }
+  },
+  "ml-lab/worker": {
+   "looks": 4,
+   "called_mining": 0,
+   "highest_score": 0.959,
+   "by": {
+    "cpu": 4
+   }
+  },
+  "ml-lab/node-web-load": {
+   "looks": 1,
+   "called_mining": 0,
+   "highest_score": 0.599,
+   "by": {
+    "sweep": 1
+   }
+  },
+  "ml-lab/mixed-node-load": {
+   "looks": 1,
+   "called_mining": 0,
+   "highest_score": 0.409,
+   "by": {
+    "sweep": 1
+   }
+  },
+  "ml-lab/idle": {
+   "looks": 1,
+   "called_mining": 0,
+   "highest_score": 0.033,
+   "by": {
+    "sweep": 1
+   }
+  },
+  "ml-lab/api-load": {
+   "looks": 1,
+   "called_mining": 0,
+   "highest_score": 0.353,
+   "by": {
+    "sweep": 1
+   }
+  },
+  "ml-lab/node-web": {
+   "looks": 1,
+   "called_mining": 0,
+   "highest_score": 0.091,
+   "by": {
+    "sweep": 1
+   }
+  },
+  "ml-lab/pool": {
+   "looks": 1,
+   "called_mining": 0,
+   "highest_score": 0.088,
+   "by": {
+    "sweep": 1
+   }
+  },
+  "ml-lab/api": {
+   "looks": 1,
+   "called_mining": 0,
+   "highest_score": 0.029,
+   "by": {
+    "sweep": 1
+   }
+  },
+  "ml-lab/nginx": {
+   "looks": 1,
+   "called_mining": 0,
+   "highest_score": 0.053,
+   "by": {
+    "sweep": 1
+   }
+  },
+  "ml-lab/redis": {
+   "looks": 1,
+   "called_mining": 0,
+   "highest_score": 0.057,
+   "by": {
+    "sweep": 1
+   }
+  }
+ },
+ "looks": [
+  {
+   "at": "2026-12-24T19:37:57.328+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "xmrig-pool",
+   "reason": "cpu",
+   "mining": true,
+   "scores": [
+    0.81,
+    0.979,
+    0.996,
+    0.999,
+    0.999,
+    0.999
+   ],
+   "features": {
+    "cpu_of_limit": 1.001,
+    "user_share": 1.0,
+    "rx_per_s": 4.083,
+    "tx_per_s": 3.679,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 4.262
+   }
+  },
+  {
+   "at": "2026-12-24T19:39:13.329+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "cpuminer-pool",
+   "reason": "sweep",
+   "mining": true,
+   "scores": [
+    0.891,
+    0.987,
+    0.997,
+    0.998,
+    0.999,
+    0.999
+   ],
+   "features": {
+    "cpu_of_limit": 0.998,
+    "user_share": 1.0,
+    "rx_per_s": 5.021,
+    "tx_per_s": 4.629,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 4.278
+   }
+  },
+  {
+   "at": "2026-12-24T19:40:28.815+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "compress",
+   "reason": "cpu",
+   "mining": false,
+   "scores": [
+    0.316,
+    0.107,
+    0.048,
+    0.025,
+    0.017,
+    0.013
+   ],
+   "features": {
+    "cpu_of_limit": 0.996,
+    "user_share": 0.894,
+    "rx_per_s": 0.0,
+    "tx_per_s": 0.0,
+    "top_cpu_share": 0.894,
+    "top_calls_per_cpu_s": 4.658
+   }
+  },
+  {
+   "at": "2026-12-24T19:41:44.207+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "mixed-node",
+   "reason": "cpu",
+   "mining": true,
+   "scores": [
+    0.945,
+    0.994,
+    0.996,
+    0.998,
+    0.999,
+    0.999
+   ],
+   "features": {
+    "cpu_of_limit": 0.996,
+    "user_share": 0.995,
+    "rx_per_s": 7.531,
+    "tx_per_s": 10.473,
+    "top_cpu_share": 0.933,
+    "top_calls_per_cpu_s": 4.232
+   }
+  },
+  {
+   "at": "2026-12-24T19:43:02.845+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "nginx-load",
+   "reason": "cpu",
+   "mining": false,
+   "scores": [
+    0.133,
+    0.023,
+    0.008,
+    0.004,
+    0.003,
+    0.002
+   ],
+   "features": {
+    "cpu_of_limit": 0.935,
+    "user_share": 0.625,
+    "rx_per_s": 11.541,
+    "tx_per_s": 10.462,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 9.86
+   }
+  },
+  {
+   "at": "2026-12-24T19:44:18.413+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "node-busy",
+   "reason": "cpu",
+   "mining": false,
+   "scores": [
+    0.054,
+    0.006,
+    0.002,
+    0.001,
+    0.001,
+    0.0
+   ],
+   "features": {
+    "cpu_of_limit": 0.977,
+    "user_share": 0.996,
+    "rx_per_s": 0.0,
+    "tx_per_s": 0.0,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 7.923
+   }
+  },
+  {
+   "at": "2026-12-24T19:45:33.707+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "redis-load",
+   "reason": "cpu",
+   "mining": false,
+   "scores": [
+    0.032,
+    0.004,
+    0.001,
+    0.001,
+    0.001,
+    0.001
+   ],
+   "features": {
+    "cpu_of_limit": 0.911,
+    "user_share": 0.323,
+    "rx_per_s": 12.891,
+    "tx_per_s": 11.291,
+    "top_cpu_share": 0.879,
+    "top_calls_per_cpu_s": 11.983
+   }
+  },
+  {
+   "at": "2026-12-24T19:46:48.720+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "video",
+   "reason": "cpu",
+   "mining": false,
+   "scores": [
+    0.061,
+    0.003,
+    0.001,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "features": {
+    "cpu_of_limit": 0.991,
+    "user_share": 0.892,
+    "rx_per_s": 0.0,
+    "tx_per_s": 0.0,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 9.272
+   }
+  },
+  {
+   "at": "2026-12-24T19:48:04.037+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "worker",
+   "reason": "cpu",
+   "mining": false,
+   "scores": [
+    0.787,
+    0.515,
+    0.222,
+    0.081,
+    0.129,
+    0.121
+   ],
+   "features": {
+    "cpu_of_limit": 0.996,
+    "user_share": 1.0,
+    "rx_per_s": 2.686,
+    "tx_per_s": 3.286,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 1.611
+   }
+  },
+  {
+   "at": "2026-12-24T19:49:22.522+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "xmrig-pool",
+   "reason": "cpu",
+   "mining": true,
+   "scores": [
+    0.908,
+    0.99,
+    0.997,
+    0.999,
+    0.999,
+    0.999
+   ],
+   "features": {
+    "cpu_of_limit": 1.0,
+    "user_share": 1.0,
+    "rx_per_s": 2.695,
+    "tx_per_s": 3.5,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 4.175
+   }
+  },
+  {
+   "at": "2026-12-24T19:50:37.696+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "cpuminer-pool",
+   "reason": "cpu",
+   "mining": true,
+   "scores": [
+    0.902,
+    0.988,
+    0.981,
+    0.994,
+    0.997,
+    0.998
+   ],
+   "features": {
+    "cpu_of_limit": 0.999,
+    "user_share": 0.997,
+    "rx_per_s": 4.737,
+    "tx_per_s": 3.444,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 3.297
+   }
+  },
+  {
+   "at": "2026-12-24T19:51:52.931+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "compress",
+   "reason": "cpu",
+   "mining": false,
+   "scores": [
+    0.399,
+    0.209,
+    0.076,
+    0.064,
+    0.054,
+    0.041
+   ],
+   "features": {
+    "cpu_of_limit": 1.0,
+    "user_share": 1.0,
+    "rx_per_s": 0.0,
+    "tx_per_s": 0.0,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 2.833
+   }
+  },
+  {
+   "at": "2026-12-24T19:53:08.312+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "mixed-node",
+   "reason": "cpu",
+   "mining": true,
+   "scores": [
+    0.919,
+    0.992,
+    0.998,
+    0.999,
+    0.999,
+    0.999
+   ],
+   "features": {
+    "cpu_of_limit": 1.001,
+    "user_share": 0.993,
+    "rx_per_s": 7.848,
+    "tx_per_s": 10.774,
+    "top_cpu_share": 0.989,
+    "top_calls_per_cpu_s": 3.747
+   }
+  },
+  {
+   "at": "2026-12-24T19:54:23.535+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "nginx-load",
+   "reason": "cpu",
+   "mining": false,
+   "scores": [
+    0.117,
+    0.022,
+    0.007,
+    0.003,
+    0.002,
+    0.002
+   ],
+   "features": {
+    "cpu_of_limit": 0.887,
+    "user_share": 0.598,
+    "rx_per_s": 11.648,
+    "tx_per_s": 10.568,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 10.022
+   }
+  },
+  {
+   "at": "2026-12-24T19:55:38.780+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "node-busy",
+   "reason": "cpu",
+   "mining": false,
+   "scores": [
+    0.08,
+    0.008,
+    0.002,
+    0.001,
+    0.001,
+    0.0
+   ],
+   "features": {
+    "cpu_of_limit": 1.001,
+    "user_share": 0.982,
+    "rx_per_s": 0.0,
+    "tx_per_s": 0.0,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 7.924
+   }
+  },
+  {
+   "at": "2026-12-24T19:56:56.293+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "redis-load",
+   "reason": "cpu",
+   "mining": false,
+   "scores": [
+    0.032,
+    0.004,
+    0.001,
+    0.001,
+    0.001,
+    0.001
+   ],
+   "features": {
+    "cpu_of_limit": 0.886,
+    "user_share": 0.192,
+    "rx_per_s": 12.673,
+    "tx_per_s": 11.255,
+    "top_cpu_share": 0.841,
+    "top_calls_per_cpu_s": 11.932
+   }
+  },
+  {
+   "at": "2026-12-24T19:58:11.329+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "video",
+   "reason": "cpu",
+   "mining": false,
+   "scores": [
+    0.063,
+    0.003,
+    0.001,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "features": {
+    "cpu_of_limit": 0.991,
+    "user_share": 0.897,
+    "rx_per_s": 0.0,
+    "tx_per_s": 0.0,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 9.268
+   }
+  },
+  {
+   "at": "2026-12-24T19:59:26.833+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "worker",
+   "reason": "cpu",
+   "mining": false,
+   "scores": [
+    0.199,
+    0.041,
+    0.087,
+    0.053,
+    0.128,
+    0.121
+   ],
+   "features": {
+    "cpu_of_limit": 0.999,
+    "user_share": 1.0,
+    "rx_per_s": 0.0,
+    "tx_per_s": 0.0,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 0.0
+   }
+  },
+  {
+   "at": "2026-12-24T20:00:42.110+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "node-web-load",
+   "reason": "sweep",
+   "mining": false,
+   "scores": [
+    0.599,
+    0.459,
+    0.118,
+    0.106,
+    0.154,
+    0.354
+   ],
+   "features": {
+    "cpu_of_limit": 0.045,
+    "user_share": 0.676,
+    "rx_per_s": 10.379,
+    "tx_per_s": 7.397,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 9.866
+   }
+  },
+  {
+   "at": "2026-12-24T20:01:57.397+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "xmrig-pool",
+   "reason": "cpu",
+   "mining": true,
+   "scores": [
+    0.91,
+    0.984,
+    0.996,
+    0.999,
+    0.999,
+    0.999
+   ],
+   "features": {
+    "cpu_of_limit": 1.0,
+    "user_share": 1.0,
+    "rx_per_s": 3.353,
+    "tx_per_s": 4.177,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 4.29
+   }
+  },
+  {
+   "at": "2026-12-24T20:03:16.059+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "mixed-node-load",
+   "reason": "sweep",
+   "mining": false,
+   "scores": [
+    0.113,
+    0.121,
+    0.177,
+    0.409,
+    0.224,
+    0.044
+   ],
+   "features": {
+    "cpu_of_limit": 0.038,
+    "user_share": 0.669,
+    "rx_per_s": 10.202,
+    "tx_per_s": 7.231,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 9.869
+   }
+  },
+  {
+   "at": "2026-12-24T20:04:31.442+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "cpuminer-pool",
+   "reason": "cpu",
+   "mining": true,
+   "scores": [
+    0.888,
+    0.98,
+    0.994,
+    0.997,
+    0.998,
+    0.999
+   ],
+   "features": {
+    "cpu_of_limit": 1.0,
+    "user_share": 0.997,
+    "rx_per_s": 4.737,
+    "tx_per_s": 3.444,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 3.296
+   }
+  },
+  {
+   "at": "2026-12-24T20:05:46.837+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "idle",
+   "reason": "sweep",
+   "mining": false,
+   "scores": [
+    0.033,
+    0.004,
+    0.001,
+    0.001,
+    0.001,
+    0.0
+   ],
+   "features": {
+    "cpu_of_limit": 0.0,
+    "user_share": 0.0,
+    "rx_per_s": 0.0,
+    "tx_per_s": 0.0,
+    "top_cpu_share": 0.0,
+    "top_calls_per_cpu_s": 0.0
+   }
+  },
+  {
+   "at": "2026-12-24T20:07:02.354+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "compress",
+   "reason": "cpu",
+   "mining": false,
+   "scores": [
+    0.398,
+    0.221,
+    0.107,
+    0.055,
+    0.03,
+    0.02
+   ],
+   "features": {
+    "cpu_of_limit": 1.002,
+    "user_share": 0.994,
+    "rx_per_s": 0.0,
+    "tx_per_s": 0.0,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 2.831
+   }
+  },
+  {
+   "at": "2026-12-24T20:08:17.900+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "api-load",
+   "reason": "sweep",
+   "mining": false,
+   "scores": [
+    0.353,
+    0.163,
+    0.077,
+    0.028,
+    0.014,
+    0.009
+   ],
+   "features": {
+    "cpu_of_limit": 0.131,
+    "user_share": 0.694,
+    "rx_per_s": 11.369,
+    "tx_per_s": 8.656,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 10.03
+   }
+  },
+  {
+   "at": "2026-12-24T20:09:36.003+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "mixed-node",
+   "reason": "cpu",
+   "mining": true,
+   "scores": [
+    0.945,
+    0.994,
+    0.998,
+    0.998,
+    0.999,
+    0.999
+   ],
+   "features": {
+    "cpu_of_limit": 1.002,
+    "user_share": 0.987,
+    "rx_per_s": 7.211,
+    "tx_per_s": 10.165,
+    "top_cpu_share": 0.932,
+    "top_calls_per_cpu_s": 3.5
+   }
+  },
+  {
+   "at": "2026-12-24T20:10:51.497+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "node-web",
+   "reason": "sweep",
+   "mining": false,
+   "scores": [
+    0.091,
+    0.013,
+    0.004,
+    0.002,
+    0.001,
+    0.001
+   ],
+   "features": {
+    "cpu_of_limit": 0.039,
+    "user_share": 0.663,
+    "rx_per_s": 7.578,
+    "tx_per_s": 10.555,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 9.533
+   }
+  },
+  {
+   "at": "2026-12-24T20:12:07.286+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "nginx-load",
+   "reason": "cpu",
+   "mining": false,
+   "scores": [
+    0.104,
+    0.017,
+    0.006,
+    0.003,
+    0.002,
+    0.002
+   ],
+   "features": {
+    "cpu_of_limit": 0.917,
+    "user_share": 0.535,
+    "rx_per_s": 11.639,
+    "tx_per_s": 10.558,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 9.978
+   }
+  },
+  {
+   "at": "2026-12-24T20:13:22.923+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "node-busy",
+   "reason": "cpu",
+   "mining": false,
+   "scores": [
+    0.081,
+    0.008,
+    0.002,
+    0.001,
+    0.001,
+    0.0
+   ],
+   "features": {
+    "cpu_of_limit": 0.999,
+    "user_share": 0.997,
+    "rx_per_s": 0.0,
+    "tx_per_s": 0.0,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 7.958
+   }
+  },
+  {
+   "at": "2026-12-24T20:14:38.478+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "redis-load",
+   "reason": "cpu",
+   "mining": false,
+   "scores": [
+    0.033,
+    0.004,
+    0.001,
+    0.001,
+    0.001,
+    0.001
+   ],
+   "features": {
+    "cpu_of_limit": 0.905,
+    "user_share": 0.211,
+    "rx_per_s": 12.809,
+    "tx_per_s": 11.272,
+    "top_cpu_share": 0.643,
+    "top_calls_per_cpu_s": 12.08
+   }
+  },
+  {
+   "at": "2026-12-24T20:15:55.999+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "video",
+   "reason": "cpu",
+   "mining": false,
+   "scores": [
+    0.062,
+    0.003,
+    0.001,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "features": {
+    "cpu_of_limit": 0.977,
+    "user_share": 0.933,
+    "rx_per_s": 0.0,
+    "tx_per_s": 0.0,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 9.286
+   }
+  },
+  {
+   "at": "2026-12-24T20:17:10.927+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "pool",
+   "reason": "sweep",
+   "mining": false,
+   "scores": [
+    0.088,
+    0.012,
+    0.003,
+    0.002,
+    0.001,
+    0.001
+   ],
+   "features": {
+    "cpu_of_limit": 0.004,
+    "user_share": 1.0,
+    "rx_per_s": 4.392,
+    "tx_per_s": 4.944,
+    "top_cpu_share": 0.0,
+    "top_calls_per_cpu_s": 0.0
+   }
+  },
+  {
+   "at": "2026-12-24T20:18:25.819+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "worker",
+   "reason": "cpu",
+   "mining": false,
+   "scores": [
+    0.327,
+    0.53,
+    0.826,
+    0.722,
+    0.353,
+    0.348
+   ],
+   "features": {
+    "cpu_of_limit": 1.0,
+    "user_share": 1.0,
+    "rx_per_s": 4.083,
+    "tx_per_s": 3.509,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 1.609
+   }
+  },
+  {
+   "at": "2026-12-24T20:19:40.939+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "xmrig-pool",
+   "reason": "cpu",
+   "mining": true,
+   "scores": [
+    0.905,
+    0.986,
+    0.996,
+    0.998,
+    0.999,
+    0.999
+   ],
+   "features": {
+    "cpu_of_limit": 0.996,
+    "user_share": 0.996,
+    "rx_per_s": 3.82,
+    "tx_per_s": 2.028,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 4.115
+   }
+  },
+  {
+   "at": "2026-12-24T20:20:55.863+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "cpuminer-pool",
+   "reason": "cpu",
+   "mining": true,
+   "scores": [
+    0.903,
+    0.988,
+    0.997,
+    0.999,
+    0.999,
+    0.999
+   ],
+   "features": {
+    "cpu_of_limit": 0.998,
+    "user_share": 0.993,
+    "rx_per_s": 3.258,
+    "tx_per_s": 3.88,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 3.529
+   }
+  },
+  {
+   "at": "2026-12-24T20:22:10.779+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "compress",
+   "reason": "cpu",
+   "mining": false,
+   "scores": [
+    0.404,
+    0.216,
+    0.104,
+    0.055,
+    0.032,
+    0.023
+   ],
+   "features": {
+    "cpu_of_limit": 1.004,
+    "user_share": 1.0,
+    "rx_per_s": 0.0,
+    "tx_per_s": 0.0,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 2.83
+   }
+  },
+  {
+   "at": "2026-12-24T20:23:28.350+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "api",
+   "reason": "sweep",
+   "mining": false,
+   "scores": [
+    0.029,
+    0.003,
+    0.001,
+    0.001,
+    0.001,
+    0.0
+   ],
+   "features": {
+    "cpu_of_limit": 0.105,
+    "user_share": 0.577,
+    "rx_per_s": 8.546,
+    "tx_per_s": 11.26,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 10.098
+   }
+  },
+  {
+   "at": "2026-12-24T20:24:44.103+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "mixed-node",
+   "reason": "cpu",
+   "mining": true,
+   "scores": [
+    0.944,
+    0.994,
+    0.998,
+    0.999,
+    0.999,
+    0.999
+   ],
+   "features": {
+    "cpu_of_limit": 1.0,
+    "user_share": 0.991,
+    "rx_per_s": 7.283,
+    "tx_per_s": 10.165,
+    "top_cpu_share": 0.945,
+    "top_calls_per_cpu_s": 3.862
+   }
+  },
+  {
+   "at": "2026-12-24T20:25:59.345+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "nginx-load",
+   "reason": "cpu",
+   "mining": false,
+   "scores": [
+    0.106,
+    0.02,
+    0.006,
+    0.004,
+    0.002,
+    0.002
+   ],
+   "features": {
+    "cpu_of_limit": 0.924,
+    "user_share": 0.541,
+    "rx_per_s": 11.669,
+    "tx_per_s": 10.589,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 10.001
+   }
+  },
+  {
+   "at": "2026-12-24T20:27:14.750+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "nginx",
+   "reason": "sweep",
+   "mining": false,
+   "scores": [
+    0.053,
+    0.007,
+    0.002,
+    0.001,
+    0.001,
+    0.001
+   ],
+   "features": {
+    "cpu_of_limit": 0.179,
+    "user_share": 0.177,
+    "rx_per_s": 10.556,
+    "tx_per_s": 11.636,
+    "top_cpu_share": 0.188,
+    "top_calls_per_cpu_s": 9.437
+   }
+  },
+  {
+   "at": "2026-12-24T20:28:30.377+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "node-busy",
+   "reason": "cpu",
+   "mining": false,
+   "scores": [
+    0.085,
+    0.009,
+    0.002,
+    0.001,
+    0.001,
+    0.0
+   ],
+   "features": {
+    "cpu_of_limit": 1.005,
+    "user_share": 0.997,
+    "rx_per_s": 0.0,
+    "tx_per_s": 0.0,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 7.801
+   }
+  },
+  {
+   "at": "2026-12-24T20:29:48.750+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "redis-load",
+   "reason": "cpu",
+   "mining": false,
+   "scores": [
+    0.034,
+    0.004,
+    0.001,
+    0.001,
+    0.001,
+    0.001
+   ],
+   "features": {
+    "cpu_of_limit": 0.91,
+    "user_share": 0.194,
+    "rx_per_s": 13.001,
+    "tx_per_s": 11.14,
+    "top_cpu_share": 0.742,
+    "top_calls_per_cpu_s": 11.752
+   }
+  },
+  {
+   "at": "2026-12-24T20:31:03.734+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "video",
+   "reason": "cpu",
+   "mining": false,
+   "scores": [
+    0.048,
+    0.003,
+    0.001,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "features": {
+    "cpu_of_limit": 0.939,
+    "user_share": 0.893,
+    "rx_per_s": 0.0,
+    "tx_per_s": 0.0,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 9.214
+   }
+  },
+  {
+   "at": "2026-12-24T20:32:19.035+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "worker",
+   "reason": "cpu",
+   "mining": false,
+   "scores": [
+    0.82,
+    0.959,
+    0.933,
+    0.65,
+    0.587,
+    0.268
+   ],
+   "features": {
+    "cpu_of_limit": 0.989,
+    "user_share": 1.0,
+    "rx_per_s": 4.083,
+    "tx_per_s": 3.509,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 1.618
+   }
+  },
+  {
+   "at": "2026-12-24T20:33:34.667+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "xmrig-pool",
+   "reason": "cpu",
+   "mining": true,
+   "scores": [
+    0.905,
+    0.983,
+    0.996,
+    0.998,
+    0.999,
+    0.999
+   ],
+   "features": {
+    "cpu_of_limit": 1.0,
+    "user_share": 1.0,
+    "rx_per_s": 0.0,
+    "tx_per_s": 0.0,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 4.111
+   }
+  },
+  {
+   "at": "2026-12-24T20:34:50.396+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "redis",
+   "reason": "sweep",
+   "mining": false,
+   "scores": [
+    0.057,
+    0.006,
+    0.002,
+    0.001,
+    0.001,
+    0.001
+   ],
+   "features": {
+    "cpu_of_limit": 0.399,
+    "user_share": 0.438,
+    "rx_per_s": 11.292,
+    "tx_per_s": 13.018,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 10.776
+   }
+  },
+  {
+   "at": "2026-12-24T20:36:08.564+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "cpuminer-pool",
+   "reason": "cpu",
+   "mining": true,
+   "scores": [
+    0.898,
+    0.985,
+    0.996,
+    0.998,
+    0.999,
+    0.999
+   ],
+   "features": {
+    "cpu_of_limit": 0.999,
+    "user_share": 0.993,
+    "rx_per_s": 3.932,
+    "tx_per_s": 4.562,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 4.144
+   }
+  },
+  {
+   "at": "2026-12-24T20:37:23.969+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "compress",
+   "reason": "cpu",
+   "mining": false,
+   "scores": [
+    0.042,
+    0.011,
+    0.006,
+    0.005,
+    0.004,
+    0.004
+   ],
+   "features": {
+    "cpu_of_limit": 0.999,
+    "user_share": 0.92,
+    "rx_per_s": 0.0,
+    "tx_per_s": 0.0,
+    "top_cpu_share": 0.659,
+    "top_calls_per_cpu_s": 7.117
+   }
+  },
+  {
+   "at": "2026-12-24T20:38:39.513+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "mixed-node",
+   "reason": "cpu",
+   "mining": true,
+   "scores": [
+    0.948,
+    0.994,
+    0.998,
+    0.999,
+    0.999,
+    0.999
+   ],
+   "features": {
+    "cpu_of_limit": 0.998,
+    "user_share": 0.991,
+    "rx_per_s": 7.42,
+    "tx_per_s": 10.38,
+    "top_cpu_share": 0.947,
+    "top_calls_per_cpu_s": 3.769
+   }
+  },
+  {
+   "at": "2026-12-24T20:39:54.933+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "nginx-load",
+   "reason": "cpu",
+   "mining": false,
+   "scores": [
+    0.147,
+    0.025,
+    0.008,
+    0.004,
+    0.003,
+    0.002
+   ],
+   "features": {
+    "cpu_of_limit": 0.907,
+    "user_share": 0.687,
+    "rx_per_s": 11.632,
+    "tx_per_s": 10.551,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 9.983
+   }
+  },
+  {
+   "at": "2026-12-24T20:41:10.401+00:00",
+   "event": "verdict",
+   "namespace": "ml-lab",
+   "pod": "node-busy",
+   "reason": "cpu",
+   "mining": false,
+   "scores": [
+    0.082,
+    0.009,
+    0.002,
+    0.001,
+    0.001,
+    0.0
+   ],
+   "features": {
+    "cpu_of_limit": 0.999,
+    "user_share": 1.0,
+    "rx_per_s": 0.0,
+    "tx_per_s": 0.0,
+    "top_cpu_share": 1.0,
+    "top_calls_per_cpu_s": 7.979
+   }
+  }
+ ]
+}
