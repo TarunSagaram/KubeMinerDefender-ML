@@ -10,3 +10,36 @@
     pod=%k8s.pod.name namespace=%k8s.ns.name
   priority: CRITICAL
   tags: [crypto, miner, xmrig]
+
+# Phase 6. Mining-only options catch a renamed miner started with its usual command line.
+- rule: Crypto Miner Options Detected
+  desc: A process started in a container with options that only miners use
+  condition: >
+    spawned_process and container and
+    (proc.cmdline contains "--donate-level" or proc.cmdline contains "--coin=" or
+     proc.cmdline contains "--nicehash" or proc.cmdline contains "--rig-id" or
+     proc.cmdline contains "--randomx-" or proc.cmdline contains "cryptonight" or
+     proc.cmdline contains "stratum+ssl" or proc.cmdline contains "stratum2+")
+  output: >
+    Mining options detected | process=%proc.name command=%proc.cmdline user=%user.name
+    container=%container.name container_id=%container.id
+    pod=%k8s.pod.name namespace=%k8s.ns.name
+  priority: CRITICAL
+  tags: [crypto, miner]
+
+# A weak signal: the webhook only marks the pod suspect. CRITICAL so that Sidekick forwards it.
+# The other weak signal is Falco's own rule "Drop and execute new binary in container".
+- list: mining_pool_ports
+  items: [3333, 4444, 5555, 7777, 14433, 14444, 45700]
+
+- rule: Connection to Mining Pool Port
+  desc: A container connected to a port that mining pools commonly use (refused attempts do not show)
+  condition: >
+    evt.type=connect and container and (fd.typechar=4 or fd.typechar=6) and
+    fd.sport in (mining_pool_ports) and not fd.snet="127.0.0.0/8"
+  output: >
+    Connection to a mining pool port | process=%proc.name command=%proc.cmdline
+    connection=%fd.name container=%container.name container_id=%container.id
+    pod=%k8s.pod.name namespace=%k8s.ns.name
+  priority: CRITICAL
+  tags: [crypto, miner, network]

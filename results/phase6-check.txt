@@ -1,0 +1,9 @@
+PASS renamed miner (dropped program only): marked suspect, contained and not deleted ('suspect', '10m')
+PASS   evidence saved
+PASS connection to a pool port only: marked suspect, contained and not deleted ('suspect', '10m')
+PASS   evidence saved
+PASS renamed miner that contacts a pool port (two weak signals): deleted
+PASS program started with mining options (strong signal): deleted
+PASS harmless busy pod: no label, limit unchanged, still running (None, '100m')
+PASS   Prometheus reports it: ['busy6-9865'], within 225 s
+PASS the pod that was connected to was not touched (None, '20m')

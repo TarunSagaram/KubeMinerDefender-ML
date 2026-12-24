@@ -1,20 +1,27 @@
-"""Act on Falco's miner rule: slow the pod, cut its network, keep evidence, label it for
-Kyverno to delete, and stop the Deployment that owns it where the namespace allows that."""
+"""Act on Falco's mining alerts: slow the pod, cut its network, keep evidence and label it.
+
+A strong signal labels the pod falco=miner, which Kyverno deletes, and stops the Deployment that
+owns it where the namespace allows that. A single weak signal labels it falco=suspect: contained,
+never deleted. A second, different kind of signal turns a suspect into a miner."""
+import collections
 import hmac
 import json
 import os
+import threading
 from datetime import datetime, timezone
 
 from flask import Flask, request
 from kubernetes import client, config
 
-MINER_RULE = "Crypto Miner XMRig Detected"
+STRONG_RULES = {"Crypto Miner XMRig Detected", "Crypto Miner Options Detected"}
+WEAK_RULES = {"Drop and execute new binary in container", "Connection to Mining Pool Port"}
+SIGNAL = "miner-response/first-signal"  # pod annotation: which weak rule made it a suspect
 SYSTEM_NAMESPACES = {"kube-system", "kube-public", "kube-node-lease", "falco", "kyverno"}
 CONTAINED_CPU = "10m"  # the smallest limit the kernel enforces
 CONTAINED_REQUEST = "5m"
 SCALE_OPT_IN = "miner-response/scale-owner"  # namespace label, off unless set to "true"
 EVIDENCE_NAMESPACE = "falco"
-BLOCK_POLICY = "quarantine-miners"
+BLOCK_POLICY = "quarantine-flagged-pods"
 
 
 def log(event, **details):
@@ -25,6 +32,8 @@ def log(event, **details):
 class Responder:
     def __init__(self, core, apps, net):
         self.core, self.apps, self.net = core, apps, net
+        # one alert at a time per pod, so a late weak alert cannot overwrite falco=miner
+        self.locks = collections.defaultdict(threading.Lock)
 
     def limit_cpu(self, pod):
         """Lower every container's CPU in place. Kubernetes never lets a pod change its QoS class."""
@@ -41,10 +50,11 @@ class Responder:
         return f"limited to {CONTAINED_CPU}"
 
     def block_network(self, ns):
-        """Deny all traffic to and from pods labelled falco=miner in this namespace."""
+        """Deny all traffic to and from miner and suspect pods in this namespace."""
         policy = {"apiVersion": "networking.k8s.io/v1", "kind": "NetworkPolicy",
                   "metadata": {"name": BLOCK_POLICY},
-                  "spec": {"podSelector": {"matchLabels": {"falco": "miner"}},
+                  "spec": {"podSelector": {"matchExpressions": [
+                      {"key": "falco", "operator": "In", "values": ["miner", "suspect"]}]},
                            "policyTypes": ["Ingress", "Egress"]}}
         try:
             self.net.create_namespaced_network_policy(ns, policy)
@@ -84,14 +94,21 @@ class Responder:
         return f"scaled Deployment {deployment.name} to 0"
 
     def respond(self, alert, ns, name, seen):
+        with self.locks[(ns, name)]:
+            return self._respond(alert, ns, name, seen)
+
+    def _respond(self, alert, ns, name, seen):
         """Returns the HTTP status. A failed step is logged and the others still run."""
         try:
             pod = self.core.read_namespaced_pod(name, ns)
         except client.ApiException as e:
             log("patch_failed", status=e.status, **seen)
             return 204 if e.status == 404 else 502  # 404: the pod is already gone
-        if (pod.metadata.labels or {}).get("falco") == "miner":
-            log("already_contained", **seen)
+        current = (pod.metadata.labels or {}).get("falco")
+        strong = alert["rule"] in STRONG_RULES
+        first = (pod.metadata.annotations or {}).get(SIGNAL)
+        if current == "miner" or (current == "suspect" and not strong and alert["rule"] == first):
+            log("already_contained", level=current, **seen)
             return 204
 
         def step(event, action, *args):
@@ -103,17 +120,23 @@ class Responder:
                 if result:
                     log(event, result=result, **seen)
 
-        step("cpu", self.limit_cpu, pod)
-        step("network", self.block_network, ns)
-        step("evidence", self.save_evidence, alert, pod)  # before anything can delete the pod
+        if current != "suspect":  # a suspect is contained already
+            step("cpu", self.limit_cpu, pod)
+            step("network", self.block_network, ns)
+            step("evidence", self.save_evidence, alert, pod)  # before anything can delete the pod
+        level = "miner" if strong or current == "suspect" else "suspect"
+        metadata = {"labels": {"falco": level}}
+        if level == "suspect":
+            metadata["annotations"] = {SIGNAL: alert["rule"]}
         status = 204
         try:
-            self.core.patch_namespaced_pod(name, ns, {"metadata": {"labels": {"falco": "miner"}}})
-            log("labelled", **seen)
+            self.core.patch_namespaced_pod(name, ns, {"metadata": metadata})
+            log("labelled", level=level, **seen)
         except client.ApiException as e:
             log("patch_failed", status=e.status, **seen)
             status = 204 if e.status == 404 else 502
-        step("owner", self.stop_owner, pod)
+        if level == "miner":
+            step("owner", self.stop_owner, pod)
         return status
 
 
@@ -136,11 +159,12 @@ def create_app(core, apps, net, token):
         alert = request.get_json(silent=True)
         if not isinstance(alert, dict):
             return "", 400
-        if alert.get("rule") != MINER_RULE:
+        rule = alert.get("rule")
+        if rule not in STRONG_RULES | WEAK_RULES:
             return "", 204  # other rules never act on a pod
         fields = alert.get("output_fields") or {}
         ns, pod = fields.get("k8s.ns.name"), fields.get("k8s.pod.name")
-        seen = {"namespace": ns, "pod": pod, "alert_time": alert.get("time")}
+        seen = {"namespace": ns, "pod": pod, "rule": rule, "alert_time": alert.get("time")}
         if not ns or not pod:
             log("ignored", reason="alert has no pod name", **seen)
             return "", 204
