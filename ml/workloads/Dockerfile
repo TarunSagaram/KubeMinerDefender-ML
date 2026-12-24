@@ -13,7 +13,7 @@ RUN git init -q && git fetch -q --depth 1 https://github.com/JayDDee/cpuminer-op
  && CFLAGS="-O3 -march=haswell -maes" ./configure --with-curl >/dev/null && (make -j4 >/tmp/make.log 2>&1 || { grep -m5 -A3 "rror" /tmp/make.log; exit 1; })
 
 FROM python:3.13-slim-trixie
-RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg zstd gcc libc6-dev cpulimit procps \
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg zstd xz-utils gcc libc6-dev cpulimit procps \
     libuv1t64 libhwloc15 libcurl4t64 libgmp10 && rm -rf /var/lib/apt/lists/* \
  && pip install --no-cache-dir numpy==2.3.5 scikit-learn==1.7.2
 COPY --from=miners /xmrig/build/xmrig /cpuminer/cpuminer /usr/local/bin/

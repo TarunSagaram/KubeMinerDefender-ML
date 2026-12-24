@@ -1,0 +1,64 @@
+# Level 2 scorer: chooses which pod to watch, runs the model, and reports to the webhook only when ACT is true
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: ml-scorer, namespace: falco}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: ml-scorer-list-pods}
+rules:
+- {apiGroups: [""], resources: ["pods"], verbs: ["list"]}     # nothing else, and nothing it can change
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: ml-scorer-list-pods}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: ml-scorer-list-pods}
+subjects: [{kind: ServiceAccount, name: ml-scorer, namespace: falco}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: ml-scorer, namespace: falco}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: ml-scorer}}
+  template:
+    metadata: {labels: {app: ml-scorer}}
+    spec:
+      serviceAccountName: ml-scorer
+      containers:
+      - name: scorer
+        image: ml-scorer:0.1.0
+        imagePullPolicy: Never
+        ports: [{containerPort: 5000}]
+        env:
+        - {name: ACT, value: "false"}
+        - {name: SENSOR_TOKEN, valueFrom: {secretKeyRef: {name: ml-tokens, key: sensor}}}
+        - {name: ML_TOKEN, valueFrom: {secretKeyRef: {name: ml-tokens, key: verdict}}}
+        readinessProbe: {httpGet: {path: /healthz, port: 5000}}
+        resources:
+          requests: {cpu: 20m, memory: 128Mi}
+          limits: {cpu: 300m, memory: 384Mi}
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 10001
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities: {drop: ["ALL"]}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: ml-scorer, namespace: falco}
+spec:
+  selector: {app: ml-scorer}
+  ports: [{port: 5000, targetPort: 5000}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: ml-scorer-from-sensor, namespace: falco}
+spec:
+  podSelector: {matchLabels: {app: ml-scorer}}
+  policyTypes: [Ingress]
+  ingress:
+  - from: [{podSelector: {matchLabels: {app: ml-sensor}}}]
+    ports: [{protocol: TCP, port: 5000}]

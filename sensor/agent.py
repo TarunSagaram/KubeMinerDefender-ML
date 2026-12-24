@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """Observe one container for some seconds and return raw counts per 10-second window.
 
-usage: agent.py observe POD_UID [SECONDS]     prints one JSON line per window"""
+usage: agent.py observe POD_UID [SECONDS]     prints one JSON line per window
+       agent.py watch                         ask the scorer which pod to observe, again and again"""
+import concurrent.futures
 import json
+import os
 import pathlib
 import subprocess
 import sys
 import time
+import urllib.request
 
 CGROUPS = pathlib.Path("/host/cgroup")
 WINDOW = 10
@@ -77,7 +81,33 @@ def observe(path, seconds=60):
         trace.wait()
 
 
+def ask(path, data=None):
+    request = urllib.request.Request(os.environ["SCORER"] + path, data and json.dumps(data).encode(),
+                                     {"Content-Type": "application/json", "X-Sensor-Token": os.environ["SENSOR_TOKEN"]})
+    with urllib.request.urlopen(request, timeout=60) as answer:
+        return json.loads(answer.read() or "null")
+
+
+def watch():
+    """The scorer chooses; this only counts and sends the counts back."""
+    while True:
+        try:
+            pod = ask(f"/next?node={os.environ['NODE_NAME']}")
+            if not pod:
+                time.sleep(5)
+                continue
+            found = find_containers(pod["uid"])[:4]
+            with concurrent.futures.ThreadPoolExecutor(4) as pool:
+                counts = list(pool.map(lambda c: list(observe(c, pod["seconds"])), found))
+            ask(f"/windows/{pod['uid']}", counts)
+        except Exception as e:  # a pod that ends while it is watched, or a scorer that restarts
+            print(json.dumps({"event": "skipped", "error": f"{type(e).__name__}: {e}"}), flush=True)
+            time.sleep(5)
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["watch"]:
+        watch()
     command, uid = sys.argv[1:3]
     containers = find_containers(uid)
     if command != "observe" or not containers:

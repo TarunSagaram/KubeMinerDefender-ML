@@ -1,5 +1,6 @@
 # Level 2 sensor, one per node. Loading eBPF needs high privileges, so it gets nothing else:
-# no Kubernetes account, no network, a read-only file system, and no program running until asked.
+# no Kubernetes account, no network except the scorer, a read-only file system, and no eBPF program
+# loaded until the scorer names a pod.
 apiVersion: apps/v1
 kind: DaemonSet
 metadata: {name: ml-sensor, namespace: falco}
@@ -17,6 +18,11 @@ spec:
       - name: sensor
         image: ml-sensor:0.1.0
         imagePullPolicy: Never
+        args: ["watch"]
+        env:
+        - {name: SCORER, value: "http://ml-scorer.falco.svc.cluster.local:5000"}
+        - {name: NODE_NAME, valueFrom: {fieldRef: {fieldPath: spec.nodeName}}}
+        - {name: SENSOR_TOKEN, valueFrom: {secretKeyRef: {name: ml-tokens, key: sensor}}}
         resources:
           requests: {cpu: 20m, memory: 64Mi}
           limits: {cpu: "1", memory: 1Gi}
@@ -37,8 +43,13 @@ spec:
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
-metadata: {name: ml-sensor-no-network, namespace: falco}
+metadata: {name: ml-sensor-only-scorer, namespace: falco}
 spec:
   podSelector:
     matchLabels: {app: ml-sensor}
   policyTypes: [Ingress, Egress]
+  egress:
+  - to: [{podSelector: {matchLabels: {app: ml-scorer}}}]
+    ports: [{protocol: TCP, port: 5000}]
+  - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: kube-system}}, podSelector: {matchLabels: {k8s-app: kube-dns}}}]
+    ports: [{protocol: UDP, port: 53}, {protocol: TCP, port: 53}]

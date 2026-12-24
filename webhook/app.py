@@ -2,7 +2,10 @@
 
 A strong signal labels the pod falco=miner, which Kyverno deletes, and stops the Deployment that
 owns it where the namespace allows that. A single weak signal labels it falco=suspect: contained,
-never deleted. A second, different kind of signal turns a suspect into a miner."""
+never deleted. A second, different kind of Falco signal turns a suspect into a miner.
+
+The level 2 model has its own token, which is good for one thing: its verdict. That verdict can make
+a pod a suspect. It never makes one a miner, not even as the second signal."""
 import collections
 import hmac
 import json
@@ -15,6 +18,7 @@ from kubernetes import client, config
 
 STRONG_RULES = {"Crypto Miner XMRig Detected", "Crypto Miner Options Detected"}
 WEAK_RULES = {"Drop and execute new binary in container", "Connection to Mining Pool Port"}
+ML_RULE = "ML Mining Behaviour"
 SIGNAL = "miner-response/first-signal"  # pod annotation: which weak rule made it a suspect
 SYSTEM_NAMESPACES = {"kube-system", "kube-public", "kube-node-lease", "falco", "kyverno"}
 CONTAINED_CPU = "10m"  # the smallest limit the kernel enforces
@@ -108,8 +112,13 @@ class Responder:
         current = (pod.metadata.labels or {}).get("falco")
         strong = alert["rule"] in STRONG_RULES
         first = (pod.metadata.annotations or {}).get(SIGNAL)
+        model = alert["rule"] == ML_RULE
+        watched = (alert.get("output_fields") or {}).get("pod.uid")
+        if model and watched != pod.metadata.uid:
+            log("ignored", reason="the pod the model watched has been replaced", **seen)
+            return 204
         known = pod.metadata.uid in self.contained
-        if known and (current == "miner" or (current == "suspect" and not strong and alert["rule"] == first)):
+        if known and (current == "miner" or (current == "suspect" and not strong and (model or alert["rule"] == first))):
             log("already_contained", level=current, **seen)
             return 204
 
@@ -129,11 +138,12 @@ class Responder:
             step("network", self.block_network, ns)
             step("evidence", self.save_evidence, alert, pod)  # before anything can delete the pod
             self.contained.add(pod.metadata.uid)
-        second = current == "suspect" and alert["rule"] != first
+        second = current == "suspect" and not model and first != ML_RULE and alert["rule"] != first
         level = "miner" if strong or current == "miner" or second else "suspect"
         metadata = {"labels": {"falco": level}}
         if level == "suspect":
-            metadata["annotations"] = {SIGNAL: alert["rule"]}
+            # a Falco signal replaces the model's, so that a second Falco signal still counts as the second
+            metadata["annotations"] = {SIGNAL: first if model and current and first else alert["rule"]}
         status = 204
         try:
             self.core.patch_namespaced_pod(name, ns, {"metadata": metadata})
@@ -146,7 +156,7 @@ class Responder:
         return status
 
 
-def create_app(core, apps, net, token, observe_only=()):
+def create_app(core, apps, net, token, observe_only=(), ml_token=""):
     if not token:
         raise ValueError("WEBHOOK_TOKEN is empty: refusing to accept unauthenticated alerts")
     app = Flask(__name__)
@@ -159,14 +169,19 @@ def create_app(core, apps, net, token, observe_only=()):
     @app.post("/falco-alert")
     def receive_alert():
         sent = request.headers.get("X-Falco-Token", "")
-        if not hmac.compare_digest(sent.encode(), token.encode()):
+        from_falco = hmac.compare_digest(sent.encode(), token.encode())
+        from_model = bool(ml_token) and hmac.compare_digest(sent.encode(), ml_token.encode())
+        if not from_falco and not from_model:
             log("refused", reason="missing or wrong token", source=request.remote_addr)
             return "", 401
         alert = request.get_json(silent=True)
         if not isinstance(alert, dict):
             return "", 400
         rule = alert.get("rule")
-        if rule not in STRONG_RULES | WEAK_RULES:
+        if from_model != (rule == ML_RULE):
+            log("refused", reason="this token may not send this rule", rule=rule, source=request.remote_addr)
+            return "", 403
+        if rule not in STRONG_RULES | WEAK_RULES | {ML_RULE}:
             return "", 204  # other rules never act on a pod
         fields = alert.get("output_fields") or {}
         ns, pod = fields.get("k8s.ns.name"), fields.get("k8s.pod.name")
@@ -193,4 +208,5 @@ if __name__ == "__main__":
         config.load_kube_config()
     create_app(client.CoreV1Api(), client.AppsV1Api(), client.NetworkingV1Api(),
                os.getenv("WEBHOOK_TOKEN", ""),
-               set(os.getenv("OBSERVE_ONLY_NAMESPACES", "").split())).run(host="0.0.0.0", port=5000)
+               set(os.getenv("OBSERVE_ONLY_NAMESPACES", "").split()),
+               os.getenv("ML_TOKEN", "")).run(host="0.0.0.0", port=5000)

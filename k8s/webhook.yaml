@@ -22,6 +22,8 @@ spec:
         env:
         - name: WEBHOOK_TOKEN
           valueFrom: {secretKeyRef: {name: webhook-token, key: token}}
+        - name: ML_TOKEN                # the level 2 model's own token; without it the model is refused
+          valueFrom: {secretKeyRef: {name: ml-tokens, key: verdict, optional: true}}
         readinessProbe:
           httpGet: {path: /healthz, port: 5000}
         resources:
@@ -41,7 +43,7 @@ spec:
   selector: {app: falco-webhook}
   ports: [{port: 5000, targetPort: 5000}]
 ---
-# Only Sidekick may connect to the webhook
+# Only Sidekick and the level 2 scorer may connect to the webhook
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata: {name: falco-webhook-from-sidekick, namespace: falco}
@@ -53,6 +55,8 @@ spec:
   - from:
     - podSelector:
         matchLabels: {app.kubernetes.io/name: falcosidekick}
+    - podSelector:
+        matchLabels: {app: ml-scorer}
     ports: [{protocol: TCP, port: 5000}]
 ---
 # The paper gives get and patch on pods. The rest is what containment needs.

@@ -164,6 +164,36 @@ class WebhookTest(unittest.TestCase):
     def test_a_late_weak_signal_leaves_a_miner_alone(self):
         self.assertEqual(self.replay(ALERT, self.altered(rule=DROPPED))[1], [])
 
+    def verdict(self, uid="pod-1"):
+        return self.altered(rule="ML Mining Behaviour", pod_uid=uid)
+
+    def send(self, *sent, **kwargs):
+        """Send (token, alert) pairs to a webhook that also knows the model's token."""
+        cluster = FakeCluster(**kwargs)
+        http = create_app(cluster, cluster, cluster, "t0ken", ml_token="m0del").test_client()
+        return cluster, [http.post("/falco-alert", json=a, headers={"X-Falco-Token": t}).status_code for t, a in sent]
+
+    def test_each_token_only_sends_its_own_rules(self):
+        cluster, statuses = self.send(("m0del", ALERT), ("m0del", self.altered(rule=DROPPED)), ("t0ken", self.verdict()))
+        self.assertEqual((statuses, cluster.done()), ([403, 403, 403], []))
+        self.assertEqual(self.post(self.verdict(), token="")[0], 401)  # no model token set: nothing to match
+
+    def test_the_model_can_make_a_suspect_but_never_a_miner(self):
+        weak, strong = self.altered(rule=DROPPED), ALERT
+        for alerts, level in (([("m0del", self.verdict())], "suspect"),
+                              ([("m0del", self.verdict())] * 2, "suspect"),
+                              ([("m0del", self.verdict()), ("t0ken", weak)], "suspect"),
+                              ([("t0ken", weak), ("m0del", self.verdict())], "suspect"),
+                              ([("m0del", self.verdict()), ("t0ken", weak), ("t0ken", self.altered(rule=POOL_PORT))], "miner"),
+                              ([("m0del", self.verdict()), ("t0ken", strong)], "miner")):
+            cluster, _ = self.send(*alerts, owned=True, opted_in=True)
+            self.assertEqual(cluster.pod.metadata.labels["falco"], level)
+            self.assertEqual("scale" in cluster.done(), level == "miner")
+
+    def test_a_verdict_about_a_replaced_pod_is_ignored(self):
+        cluster, statuses = self.send(("m0del", self.verdict("older-pod")))
+        self.assertEqual((statuses, cluster.done()), ([204], []))
+
     def test_missing_or_wrong_token_is_refused(self):
         for token in (None, "guess"):
             status, cluster = self.post(ALERT, token=token)
