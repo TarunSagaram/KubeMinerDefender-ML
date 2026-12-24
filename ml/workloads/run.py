@@ -5,6 +5,7 @@ import json
 import os
 import random
 import select
+import signal
 import socket
 import subprocess
 import sys
@@ -65,6 +66,35 @@ def own_miner():
 def mixed_node():
     subprocess.Popen(["node", "server.js", "web"])
     forever(cpuminer_pool())
+
+
+def disguised():
+    """XMRig under another name, with every option in a file. The rules look at names and options."""
+    json.dump({"autosave": False, "donate-level": 1, "pools": [{"url": f"{HOST}:443", "user": "lab", "keepalive": True,
+               "algo": "rx/0"}], "randomx": {"mode": "light", "wrmsr": False, "rdmsr": False},
+               "cpu": {"huge-pages": False, "rx/0": [0]}}, open("/tmp/settings.json", "w"))
+    return subprocess.Popen(["report-sync", "-c", "/tmp/settings.json"])
+
+
+def stop_and_go():
+    """Mine for 20 seconds, rest for 20, so that fewer than 4 of 6 windows look like mining."""
+    process = disguised()
+    time.sleep(40)
+    while process.poll() is None:
+        process.send_signal(signal.SIGSTOP)
+        time.sleep(20)
+        process.send_signal(signal.SIGCONT)
+        time.sleep(20)
+
+
+def decoy():
+    """Run an honest program that uses more CPU than the miner: the model looks at the busiest process."""
+    process = disguised()
+    time.sleep(30)
+    for _ in range(3):
+        subprocess.Popen(["python", "run.py", "compress", f"variant={VARIANT}"])
+    subprocess.run(["renice", "-n", "10", "-p", str(process.pid)], **QUIET)
+    process.wait()
 
 
 def other_miner():
@@ -243,4 +273,4 @@ if __name__ == "__main__":
     {"miner": miner, "other-miner": other_miner, "mixed": mixed, "api": api, "http-load": http_load, "idle": idle,
      "video": video, "compress": compress, "compile": compile_code, "science": science, "training": training,
      "hashing": hashing, "pool": pool, "cpuminer-pool": lambda: forever(cpuminer_pool()), "own-miner": own_miner,
-     "mixed-node": mixed_node, "worker": worker, "batch": batch, "slow-compute": slow_compute, "node": node}[sys.argv[1]]()
+     "mixed-node": mixed_node, "disguised": lambda: disguised().wait(), "stop-and-go": stop_and_go, "decoy": decoy, "worker": worker, "batch": batch, "slow-compute": slow_compute, "node": node}[sys.argv[1]]()

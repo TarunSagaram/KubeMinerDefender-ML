@@ -15,7 +15,7 @@ import time
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT = ROOT / "ml" / "data"
 KUBECTL = ["kubectl", "--context", "cryptojack"]
-NS, WORK = "ml-lab", "ml-work:0.1.3"
+NS, WORK = "ml-lab", "ml-work:0.1.4"
 WARM_UP = 40   # seconds; a miner prepares its memory first
 PARALLEL = 4
 
@@ -74,7 +74,7 @@ def start(workload, name, run, pool_ip):
     elif workload.startswith("xmrig-slow"):
         used["slow"] = int(workload[-2:]) * cpu / 1000  # percent of the pod's limit, as percent of one CPU
         work("miner", f"slow={used['slow']}", *([f"host={pool_ip}"] if run % 2 else []))
-    elif workload in ("cpuminer-pool", "own-miner", "worker"):
+    elif workload in ("cpuminer-pool", "own-miner", "worker", "disguised", "stop-and-go", "decoy"):
         work(workload, f"host={pool_ip}")
     elif workload == "slow-compute":
         used["slow"] = max(1, round([10, 25, 50][run % 3] * cpu / 1000))

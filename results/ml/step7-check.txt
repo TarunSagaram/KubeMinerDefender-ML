@@ -1,0 +1,9 @@
+PASS the model's token cannot send a Falco rule
+PASS the sensor's token cannot reach the webhook
+PASS only the model noticed this miner: ['ML Mining Behaviour']
+PASS marked suspect by 'ML Mining Behaviour' after 125 s
+PASS slowed: CPU limit is now 10m
+PASS evidence holds the scores: [0.638, 0.912, 0.988, 0.997, 0.999, 0.999]
+PASS it is still there after the next cleanup run: a verdict never deletes
+PASS video encoding at full CPU was watched and left alone
+PASS released: label None, CPU limit 200m 
