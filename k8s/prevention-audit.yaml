@@ -1,0 +1,73 @@
+# Report only, in every namespace except the system ones. Nothing is refused.
+# Kyverno asks to read this subresource because the image policies name it
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kyverno-read-ephemeral-containers
+  labels:
+    rbac.kyverno.io/aggregate-to-admission-controller: "true"
+    rbac.kyverno.io/aggregate-to-background-controller: "true"
+    rbac.kyverno.io/aggregate-to-reports-controller: "true"
+rules:
+- apiGroups: [""]
+  resources: ["pods/ephemeralcontainers"]
+  verbs: ["get", "list", "watch"]
+---
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata: {name: audit-cpu-limits}
+spec:
+  validationActions: [Audit]
+  failurePolicy: Ignore
+  autogen: {podControllers: {controllers: []}}    # judge pods only
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+      - {key: kubernetes.io/metadata.name, operator: NotIn, values: [kube-system, kube-public, kube-node-lease, falco, kyverno]}
+    resourceRules:
+    - apiGroups: [""]
+      apiVersions: ["v1"]
+      operations: ["CREATE"]            # never UPDATE: the webhook must still be able to label a pod
+      resources: ["pods"]
+  validations:
+  - expression: >-
+      (object.spec.containers + object.spec.?initContainers.orValue([])).all(c,
+      has(c.resources) && has(c.resources.limits) && 'cpu' in c.resources.limits)
+    message: every container needs a CPU limit
+---
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata: {name: audit-approved-images}
+spec:
+  validationActions: [Audit]
+  failurePolicy: Ignore
+  autogen: {podControllers: {controllers: []}}
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+      - {key: kubernetes.io/metadata.name, operator: NotIn, values: [kube-system, kube-public, kube-node-lease, falco, kyverno]}
+    resourceRules:
+    - apiGroups: [""]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["pods", "pods/ephemeralcontainers"]
+  matchConditions:
+  # on updates, only when an image changes, so that labelling an old pod is never refused.
+  # A new pod has no old version; Kyverno may give that as an empty object, hence has().
+  - name: images-are-new-or-changed
+    expression: >-
+      oldObject == null || !has(oldObject.spec) ||
+      object.spec.containers.map(c, c.image) != oldObject.spec.containers.map(c, c.image) ||
+      object.spec.?initContainers.orValue([]).map(c, c.image) != oldObject.spec.?initContainers.orValue([]).map(c, c.image) ||
+      object.spec.?ephemeralContainers.orValue([]).map(c, c.image) != oldObject.spec.?ephemeralContainers.orValue([]).map(c, c.image)
+  variables:
+  - name: images
+    expression: >-
+      object.spec.containers.map(c, c.image) +
+      object.spec.?initContainers.orValue([]).map(c, c.image) +
+      object.spec.?ephemeralContainers.orValue([]).map(c, c.image)
+  validations:
+  # Approved: Docker's official images (no "/" in the name) and registry.k8s.io
+  - expression: >-
+      variables.images.all(i, !i.contains('/') || i.startsWith('docker.io/library/') || i.startsWith('registry.k8s.io/'))
+    message: only official Docker images and registry.k8s.io images are approved

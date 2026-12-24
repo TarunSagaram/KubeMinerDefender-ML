@@ -1,0 +1,26 @@
+--- report only
+PASS pod 'nolimit' was still created
+PASS pod 'badimage' was still created
+PASS pod 'good' was still created
+PASS report for 'nolimit', audit-cpu-limits: fail
+PASS report for 'nolimit', audit-approved-images: pass
+PASS report for 'badimage', audit-cpu-limits: pass
+PASS report for 'badimage', audit-approved-images: fail
+PASS report for 'good', audit-cpu-limits: pass
+PASS report for 'good', audit-approved-images: pass
+PASS no reports about system pods (0)
+--- blocking in miner-lab
+PASS miner-lab, unapproved image: refused enforce-approved-images
+PASS miner-lab, a public miner image: refused enforce-approved-images
+PASS miner-lab, official image: accepted
+PASS miner-lab, no CPU limit (the namespace default fills it in): accepted
+PASS unlabelled namespace, unapproved image: accepted
+PASS kube-system, unapproved image: accepted
+PASS enforced namespace without defaults, no CPU limit: refused enforce-cpu-limits
+PASS enforced namespace without defaults, limit and official image: accepted
+PASS changing a running pod's image to an unapproved one: refused
+PASS the response can still label the older pod 'nolimit'
+PASS the response can still label the older pod 'badimage'
+--- system pods
+PASS kube-system/coredns restarts normally
+PASS falco/falco-falcosidekick restarts normally

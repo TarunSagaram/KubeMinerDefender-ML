@@ -17,6 +17,8 @@ Implementation of the Falco, Sidekick, webhook and Kyverno paper in WSL Ubuntu.
     scripts/11-check-phase5.sh    # miner is slowed, isolated, recorded, and its Deployment stays down
     scripts/12-install-prometheus.sh  # reports pods running hot against their own CPU limit
     scripts/13-check-phase6.sh    # renamed miners, the suspect level and the CPU report, about 5 minutes
+    scripts/14-install-prevention.sh  # prevention policies, report only ("enforce" also blocks)
+    scripts/15-check-phase7.sh    # reports first, then blocking in miner-lab
 
 Stop the cluster with `~/.local/bin/minikube stop -p cryptojack`.
 
@@ -70,3 +72,17 @@ Limits:
   port such as 443, raises only the CPU report.
 - Refused or blocked connections do not trigger the pool-port rule.
 - The CPU report is visible in Prometheus (`/api/v1/alerts`). Nothing sends it onward.
+
+## Prevention (phase 7, `results/phase7-check.txt`)
+
+Two rules: every container needs a CPU limit, and images must be Docker official images or come from
+`registry.k8s.io`. They report in every namespace except the system ones, and refuse pods in
+namespaces labelled `miner-response/prevention: enforce` (miner-lab).
+
+Limits:
+- In miner-lab the namespace default adds a missing CPU limit before the rule looks, so that rule
+  only refuses pods in enforced namespaces that have no default.
+- The image list is short on purpose. Other registries and publishers have to be added to
+  `k8s/prevention-enforce.yaml` and `k8s/prevention-audit.yaml`.
+- It does not stop a miner copied into a running, approved container. Detection covers that.
+- Only pods are judged, so a Deployment with a refused image is accepted but its pods are not created.

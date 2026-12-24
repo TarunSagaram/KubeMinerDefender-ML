@@ -5,6 +5,7 @@ metadata:
   name: miner-lab
   labels:
     miner-response/scale-owner: "true"   # its Deployments may be scaled to zero
+    miner-response/prevention: enforce   # risky pods are refused, once phase 7 is enforced
 ---
 apiVersion: v1
 kind: ResourceQuota
