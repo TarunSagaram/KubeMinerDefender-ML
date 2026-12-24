@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 360" width="820" height="360" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<rect x="0.5" y="0.5" width="819.0" height="359.0" rx="8" fill="#191919" stroke="#333333"/>
+<text x="24.0" y="32.0" font-size="17" fill="#efefef" text-anchor="start" font-weight="600">What the defense itself costs</text>
+<text x="24.0" y="53.0" font-size="13" fill="#9c9c9c" text-anchor="start" font-weight="400">Average of 20 samples of the whole cluster, before and after installing the defense.</text>
+<rect x="24.0" y="69.0" width="12.0" height="12.0" rx="3" fill="#338ced"/>
+<text x="42.0" y="80.0" font-size="13" fill="#efefef" text-anchor="start" font-weight="400">Paper's pipeline</text>
+<rect x="182.0" y="69.0" width="12.0" height="12.0" rx="3" fill="#e76624"/>
+<text x="200.0" y="80.0" font-size="13" fill="#efefef" text-anchor="start" font-weight="400">Improved</text>
+<text x="24.0" y="112.0" font-size="13" fill="#efefef" text-anchor="start" font-weight="600">CPU, percent of one CPU</text>
+<rect x="60.0" y="304.5" width="325.0" height="1.0" rx="0" fill="#2f2f2f"/>
+<text x="52.0" y="309.0" font-size="12" fill="#9c9c9c" text-anchor="end" font-weight="400">0</text>
+<rect x="60.0" y="260.8" width="325.0" height="1.0" rx="0" fill="#2f2f2f"/>
+<text x="52.0" y="265.2" font-size="12" fill="#9c9c9c" text-anchor="end" font-weight="400">10</text>
+<rect x="60.0" y="217.0" width="325.0" height="1.0" rx="0" fill="#2f2f2f"/>
+<text x="52.0" y="221.5" font-size="12" fill="#9c9c9c" text-anchor="end" font-weight="400">20</text>
+<rect x="60.0" y="173.2" width="325.0" height="1.0" rx="0" fill="#2f2f2f"/>
+<text x="52.0" y="177.8" font-size="12" fill="#9c9c9c" text-anchor="end" font-weight="400">30</text>
+<rect x="60.0" y="129.5" width="325.0" height="1.0" rx="0" fill="#2f2f2f"/>
+<text x="52.0" y="134.0" font-size="12" fill="#9c9c9c" text-anchor="end" font-weight="400">40</text>
+<path d="M116.2 305.0v-83.5q0 -4.0 4.0 -4.0h16.0q4.0 0 4.0 4.0v83.5z" fill="#338ced"/>
+<text x="124.2" y="210.5" font-size="12" fill="#efefef" text-anchor="middle" font-weight="400">20</text>
+<path d="M142.2 305.0v-76.5q0 -4.0 4.0 -4.0h16.0q4.0 0 4.0 4.0v76.5z" fill="#e76624"/>
+<text x="158.2" y="217.5" font-size="12" fill="#efefef" text-anchor="middle" font-weight="400">18.4</text>
+<text x="141.2" y="325.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400">without the defense</text>
+<path d="M278.8 305.0v-122.4q0 -4.0 4.0 -4.0h16.0q4.0 0 4.0 4.0v122.4z" fill="#338ced"/>
+<text x="286.8" y="171.6" font-size="12" fill="#efefef" text-anchor="middle" font-weight="400">28.9</text>
+<path d="M304.8 305.0v-124.2q0 -4.0 4.0 -4.0h16.0q4.0 0 4.0 4.0v124.2z" fill="#e76624"/>
+<text x="320.8" y="169.8" font-size="12" fill="#efefef" text-anchor="middle" font-weight="400">29.3</text>
+<text x="303.8" y="325.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400">with the defense</text>
+<text x="420.0" y="112.0" font-size="13" fill="#efefef" text-anchor="start" font-weight="600">Memory, MiB</text>
+<rect x="456.0" y="304.5" width="325.0" height="1.0" rx="0" fill="#2f2f2f"/>
+<text x="448.0" y="309.0" font-size="12" fill="#9c9c9c" text-anchor="end" font-weight="400">0</text>
+<rect x="456.0" y="260.8" width="325.0" height="1.0" rx="0" fill="#2f2f2f"/>
+<text x="448.0" y="265.2" font-size="12" fill="#9c9c9c" text-anchor="end" font-weight="400">600</text>
+<rect x="456.0" y="217.0" width="325.0" height="1.0" rx="0" fill="#2f2f2f"/>
+<text x="448.0" y="221.5" font-size="12" fill="#9c9c9c" text-anchor="end" font-weight="400">1200</text>
+<rect x="456.0" y="173.2" width="325.0" height="1.0" rx="0" fill="#2f2f2f"/>
+<text x="448.0" y="177.8" font-size="12" fill="#9c9c9c" text-anchor="end" font-weight="400">1800</text>
+<rect x="456.0" y="129.5" width="325.0" height="1.0" rx="0" fill="#2f2f2f"/>
+<text x="448.0" y="134.0" font-size="12" fill="#9c9c9c" text-anchor="end" font-weight="400">2400</text>
+<path d="M512.2 305.0v-54.6q0 -4.0 4.0 -4.0h16.0q4.0 0 4.0 4.0v54.6z" fill="#338ced"/>
+<text x="520.2" y="239.4" font-size="12" fill="#efefef" text-anchor="middle" font-weight="400">803</text>
+<path d="M538.2 305.0v-67.8q0 -4.0 4.0 -4.0h16.0q4.0 0 4.0 4.0v67.8z" fill="#e76624"/>
+<text x="554.2" y="226.2" font-size="12" fill="#efefef" text-anchor="middle" font-weight="400">984</text>
+<text x="537.2" y="325.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400">without the defense</text>
+<path d="M674.8 305.0v-135.5q0 -4.0 4.0 -4.0h16.0q4.0 0 4.0 4.0v135.5z" fill="#338ced"/>
+<text x="682.8" y="158.5" font-size="12" fill="#efefef" text-anchor="middle" font-weight="400">1913</text>
+<path d="M700.8 305.0v-149.3q0 -4.0 4.0 -4.0h16.0q4.0 0 4.0 4.0v149.3z" fill="#e76624"/>
+<text x="716.8" y="144.7" font-size="12" fill="#efefef" text-anchor="middle" font-weight="400">2103</text>
+<text x="699.8" y="325.0" font-size="12" fill="#9c9c9c" text-anchor="middle" font-weight="400">with the defense</text>
+</svg>
