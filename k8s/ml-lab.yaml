@@ -1,0 +1,20 @@
+# Recording lab for ML training data. The only place real miners run: capped, with no way out,
+# and never used for anything else. Delete it when recording is over.
+apiVersion: v1
+kind: Namespace
+metadata: {name: ml-lab}
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata: {name: lab-cap, namespace: ml-lab}
+spec:
+  hard: {limits.cpu: 1500m, limits.memory: 3Gi}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: lab-only, namespace: ml-lab}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+  ingress: [{from: [{podSelector: {}}]}]
+  egress: [{to: [{podSelector: {}}]}]      # other lab pods by address; not even name lookups leave

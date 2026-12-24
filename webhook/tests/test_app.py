@@ -175,6 +175,13 @@ class WebhookTest(unittest.TestCase):
             status, cluster = self.post(alert)
             self.assertEqual((status, cluster.done()), (204, []))
 
+    def test_a_recording_namespace_is_only_logged(self):
+        for only, calls in ({"miner-lab"}, []), ({"ml-lab"}, ["resize", "block", "evidence", "label"]):
+            cluster = FakeCluster()
+            http = create_app(cluster, cluster, cluster, "t0ken", only).test_client()
+            http.post("/falco-alert", json=ALERT, headers={"X-Falco-Token": "t0ken"})
+            self.assertEqual(cluster.done(), calls)
+
     def test_empty_token_stops_startup(self):
         cluster = FakeCluster()
         with self.assertRaises(ValueError):

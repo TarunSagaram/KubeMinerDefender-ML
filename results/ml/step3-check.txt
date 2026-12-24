@@ -1,0 +1,6 @@
+PASS the miner's pod can reach the fake pool
+PASS it cannot reach an internet address
+PASS it cannot reach a real pool port on the internet
+PASS it cannot reach the Kubernetes API
+PASS XMRig solved 1 made-up jobs for the fake pool
+PASS the webhook only logs in this namespace, so the recording is not stopped

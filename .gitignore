@@ -1,2 +1,5 @@
 # The paper is kept locally, not in git
 researchpaperf2.pdf
+# Recording log and raw copies
+ml/data/*.log
+__pycache__/

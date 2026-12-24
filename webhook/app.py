@@ -146,7 +146,7 @@ class Responder:
         return status
 
 
-def create_app(core, apps, net, token):
+def create_app(core, apps, net, token, observe_only=()):
     if not token:
         raise ValueError("WEBHOOK_TOKEN is empty: refusing to accept unauthenticated alerts")
     app = Flask(__name__)
@@ -177,6 +177,9 @@ def create_app(core, apps, net, token):
         if ns in SYSTEM_NAMESPACES:
             log("ignored", reason="system namespace", **seen)
             return "", 204
+        if ns in observe_only:
+            log("observed", **seen)
+            return "", 204
         log("received", **seen)
         return "", responder.respond(alert, ns, pod, seen)
 
@@ -189,4 +192,5 @@ if __name__ == "__main__":
     else:
         config.load_kube_config()
     create_app(client.CoreV1Api(), client.AppsV1Api(), client.NetworkingV1Api(),
-               os.getenv("WEBHOOK_TOKEN", "")).run(host="0.0.0.0", port=5000)
+               os.getenv("WEBHOOK_TOKEN", ""),
+               set(os.getenv("OBSERVE_ONLY_NAMESPACES", "").split())).run(host="0.0.0.0", port=5000)
