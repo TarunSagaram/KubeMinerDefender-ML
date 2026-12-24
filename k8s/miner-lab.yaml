@@ -1,0 +1,20 @@
+# The only namespace where miner stand-ins run. Everything in it is capped.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: miner-lab
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata: {name: miner-cap, namespace: miner-lab}
+spec:
+  hard: {limits.cpu: 500m, limits.memory: 512Mi}
+---
+apiVersion: v1
+kind: LimitRange
+metadata: {name: miner-defaults, namespace: miner-lab}
+spec:
+  limits:
+  - type: Container
+    default: {cpu: 250m, memory: 128Mi}
+    defaultRequest: {cpu: 50m, memory: 64Mi}

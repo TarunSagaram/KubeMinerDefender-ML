@@ -1,0 +1,11 @@
+pod/cpu-test created
+pod/shell-test created
+pod/cpu-test condition met
+pod/shell-test condition met
+default limit on cpu-test: 250m
+PASS quota: third pod refused: exceeded quota: miner-cap, requested: limits.cpu=250m, used: limits.cpu=500m, limited: limits.cpu=500m
+PASS cpu cap: cpu-test used 0.251 CPU over 30 s (limit 0.250)
+PASS falco: alerts name pod shell-test in miner-lab
+      1 "rule":"Read sensitive file untrusted"
+      1 "rule":"Terminal shell in container"
+whole cluster right now: cpu=100.26% mem=1.055GiB / 4GiB

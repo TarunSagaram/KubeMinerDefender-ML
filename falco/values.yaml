@@ -1,0 +1,10 @@
+# Values for chart falcosecurity/falco 9.2.2
+driver:
+  kind: modern_ebpf
+tty: true          # flush alerts to the log at once
+falco:
+  json_output: true
+falcoctl:
+  artifact:
+    follow:
+      enabled: false   # keep the rules fixed between experiment runs

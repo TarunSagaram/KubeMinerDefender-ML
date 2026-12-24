@@ -1,0 +1,5 @@
+# Files that run inside Linux keep Linux line endings
+*.sh   text eol=lf
+*.yaml text eol=lf
+*.py   text eol=lf
+Dockerfile text eol=lf
