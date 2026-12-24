@@ -1,8 +1,8 @@
 PASS CPU limit lowered before deletion: cpu.max is now '1000 100000' (was 25000 100000)
 PASS miner slowed: 0.009 CPU over 20 s, against its 0.25 limit
 PASS Kyverno then deleted the pod
-  CPU seconds used by the miner in total: 0.65 (baseline: 0.8 to 10.7)
-  process start to CPU lowered: 435 ms
+  CPU seconds used by the miner in total: 0.56 (baseline: 0.8 to 10.7)
+  process start to CPU lowered: 49 ms
 PASS evidence kept after deletion: ['alert.json', 'log-main.txt', 'pod.json']
 PASS the pod beside it was not touched (limit and label: '100m')
 PASS new connections: open before detection, blocked after

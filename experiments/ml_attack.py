@@ -15,7 +15,7 @@ import record as r  # noqa: E402
 ROUNDS = int(sys.argv[1]) if len(sys.argv) > 1 else 3
 MINERS = ["xmrig-pool", "disguised", "xmrig-slow10", "mixed-node", "own-miner", "stop-and-go", "decoy"]
 HONEST = ["nginx", "video", "worker", "node-busy"]
-LIMIT = 20 * 60
+LIMIT = 25 * 60
 real = r.k
 
 
@@ -25,6 +25,9 @@ def k(*args, stdin=None, **kwargs):
         spec["spec"]["activeDeadlineSeconds"] = LIMIT + 300
         name, limits = spec["metadata"]["name"], spec["spec"]["containers"][0]["resources"]["limits"]
         big = name.startswith(("xmrig", "disguised", "stop", "decoy"))
+        main = spec["spec"]["containers"][0]
+        if name.startswith("xmrig-slow10"):  # a tenth of the pod's limit, as cpulimit counts it: 1% of one CPU
+            main["args"] = ["slow=1" if a.startswith("slow=") else a for a in main["args"]]
         if name != "pool":
             limits.update({"cpu": "50m", "memory": "64Mi"} if name.endswith("-load") else
                           {"cpu": "100m", "memory": "400Mi" if big else "128Mi"})
@@ -47,14 +50,18 @@ for n in range(ROUNDS):
     for name in MINERS + HONEST:
         r.start(name, f"{name}-{n}", n, pool)
         started[name] = time.time()
-    begun = time.time()
+    begun, gone = time.time(), set()
     while time.time() - begun < LIMIT:
         time.sleep(20)
         verdicts = {}
         for e in lines("ml-scorer", since):
             if e["event"] == "verdict" and e["pod"].endswith(f"-{n}"):
                 verdicts.setdefault(e["pod"][:-2], e)
-        if len(verdicts) == len(started):
+        for name in [x for x in verdicts if x not in gone and time.time() - started[x] > 240]:
+            gone.add(name)  # its answer is known; make room for the next look
+            real("delete", "pod", "-n", r.NS, f"{name}-{n}", f"{name}-{n}-load", "--ignore-not-found",
+                 "--grace-period=0", "--force", check=False)
+        if len(verdicts) == len(started) and time.time() - begun > 240:
             break
     alerts = {}
     for e in lines("falco-webhook", since):

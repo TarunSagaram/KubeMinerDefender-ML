@@ -5,5 +5,5 @@ PASS   evidence saved
 PASS renamed miner that contacts a pool port (two weak signals): deleted
 PASS program started with mining options (strong signal): deleted
 PASS harmless busy pod: no label, limit unchanged, still running (None, '100m')
-PASS   Prometheus reports it: ['busy6-9865'], within 225 s
+PASS   Prometheus reports it: ['busy6-5b83'], within 318 s
 PASS the pod that was connected to was not touched (None, '20m')

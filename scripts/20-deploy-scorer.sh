@@ -9,6 +9,7 @@ docker run --rm --network=none -e PYTHONDONTWRITEBYTECODE=1 -v "$ROOT/scorer/tes
   python -m unittest discover -s tests
 minikube -p "$PROFILE" image load $image
 k apply -f "$ROOT/k8s/scorer.yaml"
-[[ $mode == shadow ]] || k -n falco set env deploy/ml-scorer ACT=true
+if [[ $mode == act ]]; then act=ACT=true; else act=ACT-; fi
+k -n falco set env deploy/ml-scorer $act
 k -n falco rollout restart deploy/ml-scorer >/dev/null
 k -n falco rollout status deploy/ml-scorer --timeout=180s
