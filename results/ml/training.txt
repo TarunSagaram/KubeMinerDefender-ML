@@ -1,139 +1,190 @@
-180 runs, 1620 windows, 54 features; train 96 runs, validation 32 runs, test 52 runs
+260 runs, 2340 windows, 16 features; train 126 runs, validation 42 runs, test 42 runs, held out 30 runs, offline 20 runs
 
 == logistic
-  threshold 0.5 (chosen on validation runs)
-  test, workloads seen in training: window accuracy 1.0000, miners found 90/90 windows and 10/10 runs, false alarms 0/198 windows and 0/22 runs
-    xmrig-bench   mining    windows called mining  18/18   runs 2/2
-    xmrig-pool    mining    windows called mining  18/18   runs 2/2
-    xmrig-slow10  mining    windows called mining  18/18   runs 2/2
-    xmrig-slow25  mining    windows called mining  18/18   runs 2/2
-    xmrig-slow50  mining    windows called mining  18/18   runs 2/2
-    mixed         mining    windows called mining   0/90   runs 0/10
-    other-miner   mining    windows called mining  85/90   runs 10/10
-    compile       innocent  windows called mining   0/18   runs 0/2
-    compress      innocent  windows called mining   0/18   runs 0/2
-    hashing       innocent  windows called mining   0/18   runs 0/2
-    science       innocent  windows called mining   0/18   runs 0/2
-    training      innocent  windows called mining   0/18   runs 0/2
-    video         innocent  windows called mining   0/18   runs 0/2
-    api           innocent  windows called mining   0/18   runs 0/2
-    idle          innocent  windows called mining   0/18   runs 0/2
-    nginx         innocent  windows called mining   0/18   runs 0/2
-    postgres      innocent  windows called mining   0/18   runs 0/2
-    redis         innocent  windows called mining   0/18   runs 0/2
+  threshold 0.96; validation: window accuracy 0.7593, miners found 18/108 windows and 2/12 runs, false alarms 1/270 windows and 0/30 runs
+  each program left out of training in turn: window accuracy 0.6964, miners found 7/432 windows and 0/48 runs, false alarms 34/1080 windows and 3/120 runs
+    api           innocent  windows called mining   0/72   runs 0/8
+    compile       innocent  windows called mining   0/72   runs 0/8
+    compress      innocent  windows called mining   0/72   runs 0/8
+    cpuminer-pool mining    windows called mining   7/72   runs 0/8
+    hashing       innocent  windows called mining   0/72   runs 0/8
+    idle          innocent  windows called mining   0/72   runs 0/8
+    xmrig-pool    mining    windows called mining   0/72   runs 0/8
+    xmrig-slow10  mining    windows called mining   0/72   runs 0/8
+    xmrig-slow25  mining    windows called mining   0/72   runs 0/8
+    xmrig-slow50  mining    windows called mining   0/72   runs 0/8
+    mixed         mining    windows called mining   0/72   runs 0/8
+    nginx         innocent  windows called mining   0/72   runs 0/8
+    node-busy     innocent  windows called mining   0/72   runs 0/8
+    node-web      innocent  windows called mining   0/72   runs 0/8
+    postgres      innocent  windows called mining   0/72   runs 0/8
+    redis         innocent  windows called mining   4/72   runs 0/8
+    science       innocent  windows called mining   0/72   runs 0/8
+    slow-compute  innocent  windows called mining   0/72   runs 0/8
+    training      innocent  windows called mining   0/72   runs 0/8
+    video         innocent  windows called mining   0/72   runs 0/8
+    worker        innocent  windows called mining  30/72   runs 3/8
 
 == trees
-  round   1: train loss 0.6394 accuracy 0.9826 | validation loss 0.6429 accuracy 0.9514
-  round  10: train loss 0.3248 accuracy 1.0000 | validation loss 0.3353 accuracy 1.0000
-  round  25: train loss 0.1242 accuracy 1.0000 | validation loss 0.1330 accuracy 1.0000
-  round  50: train loss 0.0306 accuracy 1.0000 | validation loss 0.0361 accuracy 1.0000
-  round 100: train loss 0.0041 accuracy 1.0000 | validation loss 0.0057 accuracy 1.0000
-  round 150: train loss 0.0014 accuracy 1.0000 | validation loss 0.0021 accuracy 1.0000
-  round 200: train loss 0.0008 accuracy 1.0000 | validation loss 0.0012 accuracy 1.0000
-  threshold 0.5 (chosen on validation runs)
-  test, workloads seen in training: window accuracy 1.0000, miners found 90/90 windows and 10/10 runs, false alarms 0/198 windows and 0/22 runs
-    xmrig-bench   mining    windows called mining  18/18   runs 2/2
-    xmrig-pool    mining    windows called mining  18/18   runs 2/2
-    xmrig-slow10  mining    windows called mining  18/18   runs 2/2
-    xmrig-slow25  mining    windows called mining  18/18   runs 2/2
-    xmrig-slow50  mining    windows called mining  18/18   runs 2/2
-    mixed         mining    windows called mining  35/90   runs 4/10
-    other-miner   mining    windows called mining   0/90   runs 0/10
-    compile       innocent  windows called mining   0/18   runs 0/2
-    compress      innocent  windows called mining   0/18   runs 0/2
-    hashing       innocent  windows called mining   0/18   runs 0/2
-    science       innocent  windows called mining   0/18   runs 0/2
-    training      innocent  windows called mining   0/18   runs 0/2
-    video         innocent  windows called mining   0/18   runs 0/2
-    api           innocent  windows called mining   0/18   runs 0/2
-    idle          innocent  windows called mining   0/18   runs 0/2
-    nginx         innocent  windows called mining   0/18   runs 0/2
-    postgres      innocent  windows called mining   0/18   runs 0/2
-    redis         innocent  windows called mining   0/18   runs 0/2
+  round   1: train loss 0.6458 accuracy 0.9392 | validation loss 0.6482 accuracy 0.9021
+  round  10: train loss 0.3492 accuracy 0.9929 | validation loss 0.3671 accuracy 0.9709
+  round  25: train loss 0.1590 accuracy 0.9938 | validation loss 0.1846 accuracy 0.9868
+  round  50: train loss 0.0621 accuracy 0.9938 | validation loss 0.0859 accuracy 0.9868
+  round 100: train loss 0.0249 accuracy 0.9947 | validation loss 0.0510 accuracy 0.9815
+  round 150: train loss 0.0152 accuracy 0.9965 | validation loss 0.0456 accuracy 0.9841
+  round 200: train loss 0.0106 accuracy 0.9991 | validation loss 0.0466 accuracy 0.9868
+  threshold 0.5; validation: window accuracy 0.9868, miners found 104/108 windows and 12/12 runs, false alarms 1/270 windows and 0/30 runs
+  each program left out of training in turn: window accuracy 0.6772, miners found 27/432 windows and 2/48 runs, false alarms 83/1080 windows and 10/120 runs
+    api           innocent  windows called mining   0/72   runs 0/8
+    compile       innocent  windows called mining   0/72   runs 0/8
+    compress      innocent  windows called mining   0/72   runs 0/8
+    cpuminer-pool mining    windows called mining  12/72   runs 1/8
+    hashing       innocent  windows called mining   0/72   runs 0/8
+    idle          innocent  windows called mining   0/72   runs 0/8
+    xmrig-pool    mining    windows called mining   5/72   runs 0/8
+    xmrig-slow10  mining    windows called mining   0/72   runs 0/8
+    xmrig-slow25  mining    windows called mining   0/72   runs 0/8
+    xmrig-slow50  mining    windows called mining   0/72   runs 0/8
+    mixed         mining    windows called mining  10/72   runs 1/8
+    nginx         innocent  windows called mining   0/72   runs 0/8
+    node-busy     innocent  windows called mining   0/72   runs 0/8
+    node-web      innocent  windows called mining   0/72   runs 0/8
+    postgres      innocent  windows called mining   0/72   runs 0/8
+    redis         innocent  windows called mining   0/72   runs 0/8
+    science       innocent  windows called mining   9/72   runs 0/8
+    slow-compute  innocent  windows called mining   1/72   runs 0/8
+    training      innocent  windows called mining   0/72   runs 0/8
+    video         innocent  windows called mining  36/72   runs 4/8
+    worker        innocent  windows called mining  37/72   runs 6/8
 
 == lstm
-  epoch  1/60: train loss 0.6561 accuracy 0.3426 | validation loss 0.6574 accuracy 0.3438
-  epoch  2/60: train loss 0.5909 accuracy 0.7431 | validation loss 0.5938 accuracy 0.7188
-  epoch  3/60: train loss 0.4835 accuracy 0.8727 | validation loss 0.4887 accuracy 0.8681
-  epoch  5/60: train loss 0.2377 accuracy 0.9931 | validation loss 0.2430 accuracy 0.9896
-  epoch 10/60: train loss 0.0609 accuracy 1.0000 | validation loss 0.0629 accuracy 1.0000
-  epoch 20/60: train loss 0.0244 accuracy 1.0000 | validation loss 0.0256 accuracy 1.0000
-  epoch 30/60: train loss 0.0154 accuracy 1.0000 | validation loss 0.0163 accuracy 1.0000
-  epoch 40/60: train loss 0.0118 accuracy 1.0000 | validation loss 0.0126 accuracy 1.0000
-  epoch 50/60: train loss 0.0098 accuracy 1.0000 | validation loss 0.0105 accuracy 1.0000
-  epoch 60/60: train loss 0.0086 accuracy 1.0000 | validation loss 0.0092 accuracy 1.0000
-  threshold 0.5 (chosen on validation runs)
-  test, workloads seen in training: window accuracy 1.0000, miners found 90/90 windows and 10/10 runs, false alarms 0/198 windows and 0/22 runs
-    xmrig-bench   mining    windows called mining  18/18   runs 2/2
+  epoch  1/60: train loss 0.6589 accuracy 0.4780 | validation loss 0.6641 accuracy 0.4709
+  epoch  2/60: train loss 0.6014 accuracy 0.6667 | validation loss 0.6148 accuracy 0.6138
+  epoch  3/60: train loss 0.5095 accuracy 0.7346 | validation loss 0.5418 accuracy 0.6587
+  epoch  5/60: train loss 0.3113 accuracy 0.8977 | validation loss 0.3505 accuracy 0.8624
+  epoch 10/60: train loss 0.1622 accuracy 0.9480 | validation loss 0.1763 accuracy 0.9392
+  epoch 20/60: train loss 0.0856 accuracy 0.9709 | validation loss 0.1113 accuracy 0.9683
+  epoch 30/60: train loss 0.0644 accuracy 0.9762 | validation loss 0.0887 accuracy 0.9735
+  epoch 40/60: train loss 0.0555 accuracy 0.9780 | validation loss 0.0879 accuracy 0.9735
+  epoch 50/60: train loss 0.0509 accuracy 0.9788 | validation loss 0.0885 accuracy 0.9735
+  epoch 60/60: train loss 0.0461 accuracy 0.9832 | validation loss 0.0787 accuracy 0.9735
+  threshold 0.93; validation: window accuracy 0.9550, miners found 94/108 windows and 11/12 runs, false alarms 3/270 windows and 0/30 runs
+  each program left out of training in turn: window accuracy 0.6858, miners found 47/432 windows and 5/48 runs, false alarms 90/1080 windows and 10/120 runs
+    api           innocent  windows called mining   0/72   runs 0/8
+    compile       innocent  windows called mining   0/72   runs 0/8
+    compress      innocent  windows called mining   0/72   runs 0/8
+    cpuminer-pool mining    windows called mining  14/72   runs 1/8
+    hashing       innocent  windows called mining   0/72   runs 0/8
+    idle          innocent  windows called mining   0/72   runs 0/8
+    xmrig-pool    mining    windows called mining   2/72   runs 0/8
+    xmrig-slow10  mining    windows called mining   0/72   runs 0/8
+    xmrig-slow25  mining    windows called mining   0/72   runs 0/8
+    xmrig-slow50  mining    windows called mining   0/72   runs 0/8
+    mixed         mining    windows called mining  31/72   runs 4/8
+    nginx         innocent  windows called mining   0/72   runs 0/8
+    node-busy     innocent  windows called mining   0/72   runs 0/8
+    node-web      innocent  windows called mining   0/72   runs 0/8
+    postgres      innocent  windows called mining   0/72   runs 0/8
+    redis         innocent  windows called mining   0/72   runs 0/8
+    science       innocent  windows called mining   0/72   runs 0/8
+    slow-compute  innocent  windows called mining  28/72   runs 3/8
+    training      innocent  windows called mining   0/72   runs 0/8
+    video         innocent  windows called mining   0/72   runs 0/8
+    worker        innocent  windows called mining  62/72   runs 7/8
+
+chosen: lstm (left-out miners found minus left-out innocents flagged: logistic -0.03, trees -0.04, lstm 0.02)
+
+== final test: logistic
+  programs seen in training: window accuracy 0.8492, miners found 51/108 windows and 5/12 runs, false alarms 0/270 windows and 0/30 runs
+    cpuminer-pool mining    windows called mining   9/18   runs 1/2
+    xmrig-pool    mining    windows called mining   5/18   runs 0/2
+    xmrig-slow10  mining    windows called mining  18/18   runs 2/2
+    xmrig-slow25  mining    windows called mining   1/18   runs 0/2
+    xmrig-slow50  mining    windows called mining   9/18   runs 1/2
+    mixed         mining    windows called mining   9/18   runs 1/2
+    compile       innocent  windows called mining   0/18   runs 0/2
+    compress      innocent  windows called mining   0/18   runs 0/2
+    hashing       innocent  windows called mining   0/18   runs 0/2
+    node-busy     innocent  windows called mining   0/18   runs 0/2
+    science       innocent  windows called mining   0/18   runs 0/2
+    slow-compute  innocent  windows called mining   0/18   runs 0/2
+    training      innocent  windows called mining   0/18   runs 0/2
+    video         innocent  windows called mining   0/18   runs 0/2
+    worker        innocent  windows called mining   0/18   runs 0/2
+    api           innocent  windows called mining   0/18   runs 0/2
+    idle          innocent  windows called mining   0/18   runs 0/2
+    nginx         innocent  windows called mining   0/18   runs 0/2
+    node-web      innocent  windows called mining   0/18   runs 0/2
+    postgres      innocent  windows called mining   0/18   runs 0/2
+    redis         innocent  windows called mining   0/18   runs 0/2
+  programs never seen: window accuracy 0.4519, miners found 32/180 windows and 3/20 runs, false alarms 0/90 windows and 0/10 runs
+    own-miner     mining    windows called mining   0/90   runs 0/10
+    mixed-node    mining    windows called mining  32/90   runs 3/10
+    batch         innocent  windows called mining   0/90   runs 0/10
+  miners without a pool: window accuracy 0.0000, miners found 0/180 windows and 0/20 runs, false alarms 0/0 windows and 0/0 runs
+    xmrig-bench   mining    windows called mining   0/90   runs 0/10
+    other-miner   mining    windows called mining   0/90   runs 0/10
+
+== final test: trees
+  programs seen in training: window accuracy 0.9868, miners found 106/108 windows and 12/12 runs, false alarms 3/270 windows and 0/30 runs
+    cpuminer-pool mining    windows called mining  16/18   runs 2/2
     xmrig-pool    mining    windows called mining  18/18   runs 2/2
     xmrig-slow10  mining    windows called mining  18/18   runs 2/2
     xmrig-slow25  mining    windows called mining  18/18   runs 2/2
     xmrig-slow50  mining    windows called mining  18/18   runs 2/2
-    mixed         mining    windows called mining   0/90   runs 0/10
-    other-miner   mining    windows called mining  84/90   runs 10/10
+    mixed         mining    windows called mining  18/18   runs 2/2
     compile       innocent  windows called mining   0/18   runs 0/2
     compress      innocent  windows called mining   0/18   runs 0/2
-    hashing       innocent  windows called mining   0/18   runs 0/2
-    science       innocent  windows called mining   0/18   runs 0/2
+    hashing       innocent  windows called mining   1/18   runs 0/2
+    node-busy     innocent  windows called mining   0/18   runs 0/2
+    science       innocent  windows called mining   2/18   runs 0/2
+    slow-compute  innocent  windows called mining   0/18   runs 0/2
     training      innocent  windows called mining   0/18   runs 0/2
     video         innocent  windows called mining   0/18   runs 0/2
+    worker        innocent  windows called mining   0/18   runs 0/2
     api           innocent  windows called mining   0/18   runs 0/2
     idle          innocent  windows called mining   0/18   runs 0/2
     nginx         innocent  windows called mining   0/18   runs 0/2
+    node-web      innocent  windows called mining   0/18   runs 0/2
     postgres      innocent  windows called mining   0/18   runs 0/2
     redis         innocent  windows called mining   0/18   runs 0/2
+  programs never seen: window accuracy 0.6852, miners found 104/180 windows and 10/20 runs, false alarms 9/90 windows and 0/10 runs
+    own-miner     mining    windows called mining  30/90   runs 1/10
+    mixed-node    mining    windows called mining  74/90   runs 9/10
+    batch         innocent  windows called mining   9/90   runs 0/10
+  miners without a pool: window accuracy 0.1778, miners found 32/180 windows and 3/20 runs, false alarms 0/0 windows and 0/0 runs
+    xmrig-bench   mining    windows called mining  29/90   runs 3/10
+    other-miner   mining    windows called mining   3/90   runs 0/10
 
-saved ml/model/model.onnx, largest difference from the trained model 0.000000
+== final test: lstm  <- chosen
+  programs seen in training: window accuracy 0.9683, miners found 96/108 windows and 12/12 runs, false alarms 0/270 windows and 0/30 runs
+    cpuminer-pool mining    windows called mining  13/18   runs 2/2
+    xmrig-pool    mining    windows called mining  16/18   runs 2/2
+    xmrig-slow10  mining    windows called mining  18/18   runs 2/2
+    xmrig-slow25  mining    windows called mining  16/18   runs 2/2
+    xmrig-slow50  mining    windows called mining  16/18   runs 2/2
+    mixed         mining    windows called mining  17/18   runs 2/2
+    compile       innocent  windows called mining   0/18   runs 0/2
+    compress      innocent  windows called mining   0/18   runs 0/2
+    hashing       innocent  windows called mining   0/18   runs 0/2
+    node-busy     innocent  windows called mining   0/18   runs 0/2
+    science       innocent  windows called mining   0/18   runs 0/2
+    slow-compute  innocent  windows called mining   0/18   runs 0/2
+    training      innocent  windows called mining   0/18   runs 0/2
+    video         innocent  windows called mining   0/18   runs 0/2
+    worker        innocent  windows called mining   0/18   runs 0/2
+    api           innocent  windows called mining   0/18   runs 0/2
+    idle          innocent  windows called mining   0/18   runs 0/2
+    nginx         innocent  windows called mining   0/18   runs 0/2
+    node-web      innocent  windows called mining   0/18   runs 0/2
+    postgres      innocent  windows called mining   0/18   runs 0/2
+    redis         innocent  windows called mining   0/18   runs 0/2
+  programs never seen: window accuracy 0.6074, miners found 75/180 windows and 10/20 runs, false alarms 1/90 windows and 0/10 runs
+    own-miner     mining    windows called mining   0/90   runs 0/10
+    mixed-node    mining    windows called mining  75/90   runs 10/10
+    batch         innocent  windows called mining   1/90   runs 0/10
+  miners without a pool: window accuracy 0.0000, miners found 0/180 windows and 0/20 runs, false alarms 0/0 windows and 0/0 runs
+    xmrig-bench   mining    windows called mining   0/90   runs 0/10
+    other-miner   mining    windows called mining   0/90   runs 0/10
 
-== leave one workload out: trained without it, then tested on all its runs
-  logistic: window accuracy 0.6431, miners found 44/450 windows and 5/50 runs, false alarms 108/990 windows and 10/110 runs
-    api           innocent  windows called mining   0/90   runs 0/10
-    compile       innocent  windows called mining   0/90   runs 0/10
-    compress      innocent  windows called mining   0/90   runs 0/10
-    hashing       innocent  windows called mining   0/90   runs 0/10
-    idle          innocent  windows called mining  72/90   runs 7/10
-    nginx         innocent  windows called mining  36/90   runs 3/10
-    postgres      innocent  windows called mining   0/90   runs 0/10
-    redis         innocent  windows called mining   0/90   runs 0/10
-    science       innocent  windows called mining   0/90   runs 0/10
-    training      innocent  windows called mining   0/90   runs 0/10
-    video         innocent  windows called mining   0/90   runs 0/10
-    xmrig-bench   mining    windows called mining  27/90   runs 3/10
-    xmrig-pool    mining    windows called mining  17/90   runs 2/10
-    xmrig-slow10  mining    windows called mining   0/90   runs 0/10
-    xmrig-slow25  mining    windows called mining   0/90   runs 0/10
-    xmrig-slow50  mining    windows called mining   0/90   runs 0/10
-  trees: window accuracy 0.6910, miners found 5/450 windows and 1/50 runs, false alarms 0/990 windows and 0/110 runs
-    api           innocent  windows called mining   0/90   runs 0/10
-    compile       innocent  windows called mining   0/90   runs 0/10
-    compress      innocent  windows called mining   0/90   runs 0/10
-    hashing       innocent  windows called mining   0/90   runs 0/10
-    idle          innocent  windows called mining   0/90   runs 0/10
-    nginx         innocent  windows called mining   0/90   runs 0/10
-    postgres      innocent  windows called mining   0/90   runs 0/10
-    redis         innocent  windows called mining   0/90   runs 0/10
-    science       innocent  windows called mining   0/90   runs 0/10
-    training      innocent  windows called mining   0/90   runs 0/10
-    video         innocent  windows called mining   0/90   runs 0/10
-    xmrig-bench   mining    windows called mining   5/90   runs 1/10
-    xmrig-pool    mining    windows called mining   0/90   runs 0/10
-    xmrig-slow10  mining    windows called mining   0/90   runs 0/10
-    xmrig-slow25  mining    windows called mining   0/90   runs 0/10
-    xmrig-slow50  mining    windows called mining   0/90   runs 0/10
-  lstm: window accuracy 0.7153, miners found 116/450 windows and 13/50 runs, false alarms 76/990 windows and 8/110 runs
-    api           innocent  windows called mining   0/90   runs 0/10
-    compile       innocent  windows called mining   0/90   runs 0/10
-    compress      innocent  windows called mining   0/90   runs 0/10
-    hashing       innocent  windows called mining   0/90   runs 0/10
-    idle          innocent  windows called mining  66/90   runs 7/10
-    nginx         innocent  windows called mining  10/90   runs 1/10
-    postgres      innocent  windows called mining   0/90   runs 0/10
-    redis         innocent  windows called mining   0/90   runs 0/10
-    science       innocent  windows called mining   0/90   runs 0/10
-    training      innocent  windows called mining   0/90   runs 0/10
-    video         innocent  windows called mining   0/90   runs 0/10
-    xmrig-bench   mining    windows called mining  37/90   runs 4/10
-    xmrig-pool    mining    windows called mining  45/90   runs 5/10
-    xmrig-slow10  mining    windows called mining   4/90   runs 0/10
-    xmrig-slow25  mining    windows called mining  13/90   runs 2/10
-    xmrig-slow50  mining    windows called mining  17/90   runs 2/10
+saved ml/model/model.onnx, largest difference from the trained model 0.001111

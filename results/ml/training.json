@@ -1,20 +1,169 @@
 {
  "logistic": {
-  "threshold": 0.5,
+  "threshold": 0.96,
+  "leave_one_out": {
+   "api": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "compile": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "compress": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "cpuminer-pool": {
+    "mining": 1,
+    "windows": 72,
+    "flagged": 7,
+    "runs": 8,
+    "called": 0
+   },
+   "hashing": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "idle": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "xmrig-pool": {
+    "mining": 1,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "xmrig-slow10": {
+    "mining": 1,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "xmrig-slow25": {
+    "mining": 1,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "xmrig-slow50": {
+    "mining": 1,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "mixed": {
+    "mining": 1,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "nginx": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "node-busy": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "node-web": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "postgres": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "redis": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 4,
+    "runs": 8,
+    "called": 0
+   },
+   "science": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "slow-compute": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "training": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "video": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "worker": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 30,
+    "runs": 8,
+    "called": 3
+   }
+  },
   "test": {
-   "xmrig-bench": {
+   "cpuminer-pool": {
     "mining": 1,
     "windows": 18,
-    "flagged": 18,
+    "flagged": 9,
     "runs": 2,
-    "called": 2
+    "called": 1
    },
    "xmrig-pool": {
     "mining": 1,
     "windows": 18,
-    "flagged": 18,
+    "flagged": 5,
     "runs": 2,
-    "called": 2
+    "called": 0
    },
    "xmrig-slow10": {
     "mining": 1,
@@ -26,30 +175,23 @@
    "xmrig-slow25": {
     "mining": 1,
     "windows": 18,
-    "flagged": 18,
+    "flagged": 1,
     "runs": 2,
-    "called": 2
+    "called": 0
    },
    "xmrig-slow50": {
     "mining": 1,
     "windows": 18,
-    "flagged": 18,
+    "flagged": 9,
     "runs": 2,
-    "called": 2
+    "called": 1
    },
    "mixed": {
     "mining": 1,
-    "windows": 90,
-    "flagged": 0,
-    "runs": 10,
-    "called": 0
-   },
-   "other-miner": {
-    "mining": 1,
-    "windows": 90,
-    "flagged": 85,
-    "runs": 10,
-    "called": 10
+    "windows": 18,
+    "flagged": 9,
+    "runs": 2,
+    "called": 1
    },
    "compile": {
     "mining": 0,
@@ -72,7 +214,21 @@
     "runs": 2,
     "called": 0
    },
+   "node-busy": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
    "science": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "slow-compute": {
     "mining": 0,
     "windows": 18,
     "flagged": 0,
@@ -87,6 +243,13 @@
     "called": 0
    },
    "video": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "worker": {
     "mining": 0,
     "windows": 18,
     "flagged": 0,
@@ -108,6 +271,13 @@
     "called": 0
    },
    "nginx": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "node-web": {
     "mining": 0,
     "windows": 18,
     "flagged": 0,
@@ -129,113 +299,38 @@
     "called": 0
    }
   },
-  "leave_one_out": {
-   "api": {
-    "mining": 0,
+  "held out": {
+   "own-miner": {
+    "mining": 1,
     "windows": 90,
     "flagged": 0,
     "runs": 10,
     "called": 0
    },
-   "compile": {
-    "mining": 0,
+   "mixed-node": {
+    "mining": 1,
     "windows": 90,
-    "flagged": 0,
-    "runs": 10,
-    "called": 0
-   },
-   "compress": {
-    "mining": 0,
-    "windows": 90,
-    "flagged": 0,
-    "runs": 10,
-    "called": 0
-   },
-   "hashing": {
-    "mining": 0,
-    "windows": 90,
-    "flagged": 0,
-    "runs": 10,
-    "called": 0
-   },
-   "idle": {
-    "mining": 0,
-    "windows": 90,
-    "flagged": 72,
-    "runs": 10,
-    "called": 7
-   },
-   "nginx": {
-    "mining": 0,
-    "windows": 90,
-    "flagged": 36,
+    "flagged": 32,
     "runs": 10,
     "called": 3
    },
-   "postgres": {
+   "batch": {
     "mining": 0,
     "windows": 90,
     "flagged": 0,
     "runs": 10,
     "called": 0
-   },
-   "redis": {
-    "mining": 0,
-    "windows": 90,
-    "flagged": 0,
-    "runs": 10,
-    "called": 0
-   },
-   "science": {
-    "mining": 0,
-    "windows": 90,
-    "flagged": 0,
-    "runs": 10,
-    "called": 0
-   },
-   "training": {
-    "mining": 0,
-    "windows": 90,
-    "flagged": 0,
-    "runs": 10,
-    "called": 0
-   },
-   "video": {
-    "mining": 0,
-    "windows": 90,
-    "flagged": 0,
-    "runs": 10,
-    "called": 0
-   },
+   }
+  },
+  "offline": {
    "xmrig-bench": {
     "mining": 1,
     "windows": 90,
-    "flagged": 27,
-    "runs": 10,
-    "called": 3
-   },
-   "xmrig-pool": {
-    "mining": 1,
-    "windows": 90,
-    "flagged": 17,
-    "runs": 10,
-    "called": 2
-   },
-   "xmrig-slow10": {
-    "mining": 1,
-    "windows": 90,
     "flagged": 0,
     "runs": 10,
     "called": 0
    },
-   "xmrig-slow25": {
-    "mining": 1,
-    "windows": 90,
-    "flagged": 0,
-    "runs": 10,
-    "called": 0
-   },
-   "xmrig-slow50": {
+   "other-miner": {
     "mining": 1,
     "windows": 90,
     "flagged": 0,
@@ -246,11 +341,160 @@
  },
  "trees": {
   "threshold": 0.5,
+  "leave_one_out": {
+   "api": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "compile": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "compress": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "cpuminer-pool": {
+    "mining": 1,
+    "windows": 72,
+    "flagged": 12,
+    "runs": 8,
+    "called": 1
+   },
+   "hashing": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "idle": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "xmrig-pool": {
+    "mining": 1,
+    "windows": 72,
+    "flagged": 5,
+    "runs": 8,
+    "called": 0
+   },
+   "xmrig-slow10": {
+    "mining": 1,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "xmrig-slow25": {
+    "mining": 1,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "xmrig-slow50": {
+    "mining": 1,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "mixed": {
+    "mining": 1,
+    "windows": 72,
+    "flagged": 10,
+    "runs": 8,
+    "called": 1
+   },
+   "nginx": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "node-busy": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "node-web": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "postgres": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "redis": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "science": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 9,
+    "runs": 8,
+    "called": 0
+   },
+   "slow-compute": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 1,
+    "runs": 8,
+    "called": 0
+   },
+   "training": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "video": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 36,
+    "runs": 8,
+    "called": 4
+   },
+   "worker": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 37,
+    "runs": 8,
+    "called": 6
+   }
+  },
   "test": {
-   "xmrig-bench": {
+   "cpuminer-pool": {
     "mining": 1,
     "windows": 18,
-    "flagged": 18,
+    "flagged": 16,
     "runs": 2,
     "called": 2
    },
@@ -284,17 +528,10 @@
    },
    "mixed": {
     "mining": 1,
-    "windows": 90,
-    "flagged": 35,
-    "runs": 10,
-    "called": 4
-   },
-   "other-miner": {
-    "mining": 1,
-    "windows": 90,
-    "flagged": 0,
-    "runs": 10,
-    "called": 0
+    "windows": 18,
+    "flagged": 18,
+    "runs": 2,
+    "called": 2
    },
    "compile": {
     "mining": 0,
@@ -313,11 +550,25 @@
    "hashing": {
     "mining": 0,
     "windows": 18,
+    "flagged": 1,
+    "runs": 2,
+    "called": 0
+   },
+   "node-busy": {
+    "mining": 0,
+    "windows": 18,
     "flagged": 0,
     "runs": 2,
     "called": 0
    },
    "science": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 2,
+    "runs": 2,
+    "called": 0
+   },
+   "slow-compute": {
     "mining": 0,
     "windows": 18,
     "flagged": 0,
@@ -332,6 +583,13 @@
     "called": 0
    },
    "video": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "worker": {
     "mining": 0,
     "windows": 18,
     "flagged": 0,
@@ -353,6 +611,13 @@
     "called": 0
    },
    "nginx": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "node-web": {
     "mining": 0,
     "windows": 18,
     "flagged": 0,
@@ -374,113 +639,378 @@
     "called": 0
    }
   },
+  "held out": {
+   "own-miner": {
+    "mining": 1,
+    "windows": 90,
+    "flagged": 30,
+    "runs": 10,
+    "called": 1
+   },
+   "mixed-node": {
+    "mining": 1,
+    "windows": 90,
+    "flagged": 74,
+    "runs": 10,
+    "called": 9
+   },
+   "batch": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 9,
+    "runs": 10,
+    "called": 0
+   }
+  },
+  "offline": {
+   "xmrig-bench": {
+    "mining": 1,
+    "windows": 90,
+    "flagged": 29,
+    "runs": 10,
+    "called": 3
+   },
+   "other-miner": {
+    "mining": 1,
+    "windows": 90,
+    "flagged": 3,
+    "runs": 10,
+    "called": 0
+   }
+  }
+ },
+ "lstm": {
+  "threshold": 0.93,
   "leave_one_out": {
    "api": {
     "mining": 0,
-    "windows": 90,
+    "windows": 72,
     "flagged": 0,
-    "runs": 10,
+    "runs": 8,
     "called": 0
    },
    "compile": {
     "mining": 0,
-    "windows": 90,
+    "windows": 72,
     "flagged": 0,
-    "runs": 10,
+    "runs": 8,
     "called": 0
    },
    "compress": {
     "mining": 0,
-    "windows": 90,
+    "windows": 72,
     "flagged": 0,
-    "runs": 10,
+    "runs": 8,
     "called": 0
+   },
+   "cpuminer-pool": {
+    "mining": 1,
+    "windows": 72,
+    "flagged": 14,
+    "runs": 8,
+    "called": 1
    },
    "hashing": {
     "mining": 0,
-    "windows": 90,
+    "windows": 72,
     "flagged": 0,
-    "runs": 10,
+    "runs": 8,
     "called": 0
    },
    "idle": {
     "mining": 0,
-    "windows": 90,
+    "windows": 72,
     "flagged": 0,
-    "runs": 10,
+    "runs": 8,
     "called": 0
-   },
-   "nginx": {
-    "mining": 0,
-    "windows": 90,
-    "flagged": 0,
-    "runs": 10,
-    "called": 0
-   },
-   "postgres": {
-    "mining": 0,
-    "windows": 90,
-    "flagged": 0,
-    "runs": 10,
-    "called": 0
-   },
-   "redis": {
-    "mining": 0,
-    "windows": 90,
-    "flagged": 0,
-    "runs": 10,
-    "called": 0
-   },
-   "science": {
-    "mining": 0,
-    "windows": 90,
-    "flagged": 0,
-    "runs": 10,
-    "called": 0
-   },
-   "training": {
-    "mining": 0,
-    "windows": 90,
-    "flagged": 0,
-    "runs": 10,
-    "called": 0
-   },
-   "video": {
-    "mining": 0,
-    "windows": 90,
-    "flagged": 0,
-    "runs": 10,
-    "called": 0
-   },
-   "xmrig-bench": {
-    "mining": 1,
-    "windows": 90,
-    "flagged": 5,
-    "runs": 10,
-    "called": 1
    },
    "xmrig-pool": {
     "mining": 1,
-    "windows": 90,
-    "flagged": 0,
-    "runs": 10,
+    "windows": 72,
+    "flagged": 2,
+    "runs": 8,
     "called": 0
    },
    "xmrig-slow10": {
     "mining": 1,
-    "windows": 90,
+    "windows": 72,
     "flagged": 0,
-    "runs": 10,
+    "runs": 8,
     "called": 0
    },
    "xmrig-slow25": {
+    "mining": 1,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "xmrig-slow50": {
+    "mining": 1,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "mixed": {
+    "mining": 1,
+    "windows": 72,
+    "flagged": 31,
+    "runs": 8,
+    "called": 4
+   },
+   "nginx": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "node-busy": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "node-web": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "postgres": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "redis": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "science": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "slow-compute": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 28,
+    "runs": 8,
+    "called": 3
+   },
+   "training": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "video": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 0,
+    "runs": 8,
+    "called": 0
+   },
+   "worker": {
+    "mining": 0,
+    "windows": 72,
+    "flagged": 62,
+    "runs": 8,
+    "called": 7
+   }
+  },
+  "test": {
+   "cpuminer-pool": {
+    "mining": 1,
+    "windows": 18,
+    "flagged": 13,
+    "runs": 2,
+    "called": 2
+   },
+   "xmrig-pool": {
+    "mining": 1,
+    "windows": 18,
+    "flagged": 16,
+    "runs": 2,
+    "called": 2
+   },
+   "xmrig-slow10": {
+    "mining": 1,
+    "windows": 18,
+    "flagged": 18,
+    "runs": 2,
+    "called": 2
+   },
+   "xmrig-slow25": {
+    "mining": 1,
+    "windows": 18,
+    "flagged": 16,
+    "runs": 2,
+    "called": 2
+   },
+   "xmrig-slow50": {
+    "mining": 1,
+    "windows": 18,
+    "flagged": 16,
+    "runs": 2,
+    "called": 2
+   },
+   "mixed": {
+    "mining": 1,
+    "windows": 18,
+    "flagged": 17,
+    "runs": 2,
+    "called": 2
+   },
+   "compile": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "compress": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "hashing": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "node-busy": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "science": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "slow-compute": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "training": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "video": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "worker": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "api": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "idle": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "nginx": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "node-web": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "postgres": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   },
+   "redis": {
+    "mining": 0,
+    "windows": 18,
+    "flagged": 0,
+    "runs": 2,
+    "called": 0
+   }
+  },
+  "held out": {
+   "own-miner": {
     "mining": 1,
     "windows": 90,
     "flagged": 0,
     "runs": 10,
     "called": 0
    },
-   "xmrig-slow50": {
+   "mixed-node": {
+    "mining": 1,
+    "windows": 90,
+    "flagged": 75,
+    "runs": 10,
+    "called": 10
+   },
+   "batch": {
+    "mining": 0,
+    "windows": 90,
+    "flagged": 1,
+    "runs": 10,
+    "called": 0
+   }
+  },
+  "offline": {
+   "xmrig-bench": {
+    "mining": 1,
+    "windows": 90,
+    "flagged": 0,
+    "runs": 10,
+    "called": 0
+   },
+   "other-miner": {
     "mining": 1,
     "windows": 90,
     "flagged": 0,
@@ -489,249 +1019,5 @@
    }
   }
  },
- "lstm": {
-  "threshold": 0.5,
-  "test": {
-   "xmrig-bench": {
-    "mining": 1,
-    "windows": 18,
-    "flagged": 18,
-    "runs": 2,
-    "called": 2
-   },
-   "xmrig-pool": {
-    "mining": 1,
-    "windows": 18,
-    "flagged": 18,
-    "runs": 2,
-    "called": 2
-   },
-   "xmrig-slow10": {
-    "mining": 1,
-    "windows": 18,
-    "flagged": 18,
-    "runs": 2,
-    "called": 2
-   },
-   "xmrig-slow25": {
-    "mining": 1,
-    "windows": 18,
-    "flagged": 18,
-    "runs": 2,
-    "called": 2
-   },
-   "xmrig-slow50": {
-    "mining": 1,
-    "windows": 18,
-    "flagged": 18,
-    "runs": 2,
-    "called": 2
-   },
-   "mixed": {
-    "mining": 1,
-    "windows": 90,
-    "flagged": 0,
-    "runs": 10,
-    "called": 0
-   },
-   "other-miner": {
-    "mining": 1,
-    "windows": 90,
-    "flagged": 84,
-    "runs": 10,
-    "called": 10
-   },
-   "compile": {
-    "mining": 0,
-    "windows": 18,
-    "flagged": 0,
-    "runs": 2,
-    "called": 0
-   },
-   "compress": {
-    "mining": 0,
-    "windows": 18,
-    "flagged": 0,
-    "runs": 2,
-    "called": 0
-   },
-   "hashing": {
-    "mining": 0,
-    "windows": 18,
-    "flagged": 0,
-    "runs": 2,
-    "called": 0
-   },
-   "science": {
-    "mining": 0,
-    "windows": 18,
-    "flagged": 0,
-    "runs": 2,
-    "called": 0
-   },
-   "training": {
-    "mining": 0,
-    "windows": 18,
-    "flagged": 0,
-    "runs": 2,
-    "called": 0
-   },
-   "video": {
-    "mining": 0,
-    "windows": 18,
-    "flagged": 0,
-    "runs": 2,
-    "called": 0
-   },
-   "api": {
-    "mining": 0,
-    "windows": 18,
-    "flagged": 0,
-    "runs": 2,
-    "called": 0
-   },
-   "idle": {
-    "mining": 0,
-    "windows": 18,
-    "flagged": 0,
-    "runs": 2,
-    "called": 0
-   },
-   "nginx": {
-    "mining": 0,
-    "windows": 18,
-    "flagged": 0,
-    "runs": 2,
-    "called": 0
-   },
-   "postgres": {
-    "mining": 0,
-    "windows": 18,
-    "flagged": 0,
-    "runs": 2,
-    "called": 0
-   },
-   "redis": {
-    "mining": 0,
-    "windows": 18,
-    "flagged": 0,
-    "runs": 2,
-    "called": 0
-   }
-  },
-  "leave_one_out": {
-   "api": {
-    "mining": 0,
-    "windows": 90,
-    "flagged": 0,
-    "runs": 10,
-    "called": 0
-   },
-   "compile": {
-    "mining": 0,
-    "windows": 90,
-    "flagged": 0,
-    "runs": 10,
-    "called": 0
-   },
-   "compress": {
-    "mining": 0,
-    "windows": 90,
-    "flagged": 0,
-    "runs": 10,
-    "called": 0
-   },
-   "hashing": {
-    "mining": 0,
-    "windows": 90,
-    "flagged": 0,
-    "runs": 10,
-    "called": 0
-   },
-   "idle": {
-    "mining": 0,
-    "windows": 90,
-    "flagged": 66,
-    "runs": 10,
-    "called": 7
-   },
-   "nginx": {
-    "mining": 0,
-    "windows": 90,
-    "flagged": 10,
-    "runs": 10,
-    "called": 1
-   },
-   "postgres": {
-    "mining": 0,
-    "windows": 90,
-    "flagged": 0,
-    "runs": 10,
-    "called": 0
-   },
-   "redis": {
-    "mining": 0,
-    "windows": 90,
-    "flagged": 0,
-    "runs": 10,
-    "called": 0
-   },
-   "science": {
-    "mining": 0,
-    "windows": 90,
-    "flagged": 0,
-    "runs": 10,
-    "called": 0
-   },
-   "training": {
-    "mining": 0,
-    "windows": 90,
-    "flagged": 0,
-    "runs": 10,
-    "called": 0
-   },
-   "video": {
-    "mining": 0,
-    "windows": 90,
-    "flagged": 0,
-    "runs": 10,
-    "called": 0
-   },
-   "xmrig-bench": {
-    "mining": 1,
-    "windows": 90,
-    "flagged": 37,
-    "runs": 10,
-    "called": 4
-   },
-   "xmrig-pool": {
-    "mining": 1,
-    "windows": 90,
-    "flagged": 45,
-    "runs": 10,
-    "called": 5
-   },
-   "xmrig-slow10": {
-    "mining": 1,
-    "windows": 90,
-    "flagged": 4,
-    "runs": 10,
-    "called": 0
-   },
-   "xmrig-slow25": {
-    "mining": 1,
-    "windows": 90,
-    "flagged": 13,
-    "runs": 10,
-    "called": 2
-   },
-   "xmrig-slow50": {
-    "mining": 1,
-    "windows": 90,
-    "flagged": 17,
-    "runs": 10,
-    "called": 2
-   }
-  }
- }
+ "chosen": "lstm"
 }

@@ -63,7 +63,7 @@ def judge(windows, score, threshold):
     rows = features.run_features(windows)
     scores = [round(float(s), 3) for s in score([features.vector(r) for r in rows])]
     top = rows[scores.index(max(scores))]
-    shown = ("cpu_of_limit", "user_share", "calls_per_cpu_s", "same_pair_share", "top_cpu_share", "top_calls_per_cpu_s")
+    shown = ("cpu_of_limit", "user_share", "rx_per_s", "tx_per_s", "top_cpu_share", "top_calls_per_cpu_s")
     return sum(s >= threshold for s in scores) >= NEEDED, scores, {k: round(top[k], 3) for k in shown}
 
 
@@ -127,7 +127,7 @@ def main():
     session = onnxruntime.InferenceSession("model/model.onnx", providers=["CPUExecutionProvider"])
 
     def score(rows):
-        return session.run(["probabilities"], {session.get_inputs()[0].name: np.array(rows, dtype=np.float32)})[0][:, 1]
+        return session.run(["scores"], {"windows": np.array(rows, dtype=np.float32)})[0]
 
     def pods(node):
         found = core.list_pod_for_all_namespaces(field_selector=f"spec.nodeName={node},status.phase=Running").items

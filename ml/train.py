@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Train and test the level 2 models on the recorded runs. Writes results/ml/ and ml/model/.
 
-Runs, never windows, are split: 0-5 train, 6-7 validation (thresholds, early stopping), 8-9 test.
-The unseen miner and the mixed container are only ever used for testing."""
+Runs, never windows, are split: 0-5 train, 6-7 validation (thresholds, early stopping, choice of model), 8-9 test.
+Three programs are only ever used for the final test: a miner written from scratch, a miner hidden beside
+a Node.js server, and an honest batch job. Miners without a pool earn nobody anything and look like any
+other calculation, so they are not trained on, only reported."""
 import collections
 import gzip
 import json
@@ -20,7 +22,9 @@ import features as F
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 RESULTS, MODEL = ROOT / "results" / "ml", ROOT / "ml" / "model"
-HELD_OUT = ("unseen", "mixed")
+HELD_OUT = ("unseen", "unseen-mixed")
+OFFLINE = ("xmrig-bench", "other-miner")
+FAMILY = {"xmrig-pool": "xmrig", "xmrig-slow50": "xmrig", "xmrig-slow25": "xmrig", "xmrig-slow10": "xmrig", "mixed": "xmrig"}
 SPLIT = {**{r: "train" for r in range(6)}, 6: "validation", 7: "validation", 8: "test", 9: "test"}
 VERDICT_WINDOWS, NEEDED = 6, 4   # the live rule: at least 4 of 6 windows
 LOG = []
@@ -35,8 +39,11 @@ def load():
     runs = []
     for path in sorted((ROOT / "ml" / "data").glob("*.json.gz")):
         run = json.load(gzip.open(path))
+        for w in run["windows"]:
+            w["at"] = 10.0  # bpftrace's timer is exact; in round 1 the clock beside it was not
         run["x"] = np.array([F.vector(f) for f in F.run_features(run["windows"])])
-        run["split"] = "test" if run["group"] in HELD_OUT else SPLIT[run["run"]]
+        run["split"] = ("offline" if run["workload"] in OFFLINE else
+                        "held out" if run["workload"] in ("own-miner", "mixed-node", "batch") else SPLIT[run["run"]])
         runs.append(run)
     return runs
 
@@ -97,6 +104,7 @@ def lstm(train, val, verbose=False, epochs=60, patience=12):
             return self.out(self.lstm(seq)[0]).squeeze(-1)
 
     net = Net().to(device)
+    net.mean, net.std = mean, std
     optimiser = torch.optim.Adam(net.parameters(), lr=2e-3, weight_decay=1e-3)
     loss_of = torch.nn.BCEWithLogitsLoss(reduction="none")
     data = {}
@@ -190,17 +198,33 @@ def show(table):
             f"  runs {r['called']}/{r['runs']}")
 
 
-def export(model, threshold, runs):
-    """Save the trees as ONNX, which holds only numbers and cannot run code when loaded, unlike a pickle."""
+def export(net, score, threshold, runs):
+    """Save the LSTM as ONNX, which holds only numbers and cannot run code when loaded, unlike a pickle.
+    Scaling is part of the saved model, so the scorer cannot get it wrong."""
+    import warnings
+
     import onnxruntime
-    from skl2onnx import to_onnx
+    import torch
+    warnings.filterwarnings("ignore")
+
+    class Whole(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.net = net.cpu()
+            self.register_buffer("mean", torch.tensor(net.mean, dtype=torch.float32))
+            self.register_buffer("std", torch.tensor(net.std, dtype=torch.float32))
+
+        def forward(self, windows):
+            return torch.sigmoid(self.net(((windows - self.mean) / self.std).clamp(-8, 8)[None]))[0]
+
     MODEL.mkdir(parents=True, exist_ok=True)
-    x = stack(runs)[0].astype(np.float32)
-    onnx = to_onnx(model, x[:1], options={"zipmap": False}, target_opset=17)
-    (MODEL / "model.onnx").write_bytes(onnx.SerializeToString())
+    before = [score(r["x"]) for r in runs]
+    torch.onnx.export(Whole().eval(), (torch.zeros(6, len(F.NAMES)),), str(MODEL / "model.onnx"), dynamo=False,
+                      input_names=["windows"], output_names=["scores"], opset_version=17,
+                      dynamic_axes={"windows": {0: "n"}, "scores": {0: "n"}})
     session = onnxruntime.InferenceSession(str(MODEL / "model.onnx"), providers=["CPUExecutionProvider"])
-    same = session.run(["probabilities"], {session.get_inputs()[0].name: x})[0][:, 1]
-    gap = float(np.abs(same - model.predict_proba(x)[:, 1]).max())
+    gap = max(float(np.abs(session.run(None, {"windows": r["x"].astype(np.float32)})[0] - b).max())
+              for r, b in zip(runs, before))
     (MODEL / "model.json").write_text(json.dumps({"threshold": threshold, "features": F.NAMES}, indent=1))
     say(f"\nsaved ml/model/model.onnx, largest difference from the trained model {gap:.6f}")
     if gap > 0.01:
@@ -210,50 +234,66 @@ def export(model, threshold, runs):
 MODELS = {"logistic": logistic, "trees": trees, "lstm": lstm}
 
 
+def leave_one_out(build, runs):
+    """How does this kind of model do on programs it has never met? Uses training and validation runs only."""
+    tables = {}
+    runs = [r for r in runs if r["split"] in ("train", "validation")]
+    for family in dict.fromkeys(FAMILY.get(r["workload"], r["workload"]) for r in runs):
+        inside = [r for r in runs if FAMILY.get(r["workload"], r["workload"]) != family]
+        val = [r for r in inside if r["split"] == "validation"]
+        _, score = build([r for r in inside if r["split"] == "train"], val)
+        tables.update(judge(score, choose_threshold(score, val),
+                            [r for r in runs if FAMILY.get(r["workload"], r["workload"]) == family]))
+    return tables
+
+
+def counts(table):
+    def total(kind, key):
+        return sum(r[key] for r in table.values() if r["mining"] == kind)
+    return {"found": total(1, "called"), "miners": total(1, "runs"), "alarms": total(0, "called"), "innocent": total(0, "runs")}
+
+
 def main():
+    final = "final" in sys.argv     # without it, the held-out programs stay unopened
     runs = load()
-    part = {s: [r for r in runs if r["split"] == s] for s in ("train", "validation", "test")}
+    part = {s: [r for r in runs if r["split"] == s] for s in ("train", "validation", "test", "held out", "offline")}
     say(f"{len(runs)} runs, {sum(len(r['x']) for r in runs)} windows, {len(F.NAMES)} features; "
         + ", ".join(f"{s} {len(v)} runs" for s, v in part.items()))
-    seen_test = [r for r in part["test"] if r["group"] not in HELD_OUT]
-    held = [r for r in part["test"] if r["group"] in HELD_OUT]
     out, trained = {}, {}
     for name, build in MODELS.items():
         say(f"\n== {name}")
         model, score = build(part["train"], part["validation"], verbose=True)
         t = choose_threshold(score, part["validation"])
-        say(f"  threshold {t} (chosen on validation runs)")
-        say("  test, workloads seen in training: " + summary(judge(score, t, seen_test)))
-        table = judge(score, t, part["test"])
-        show(table)
-        out[name], trained[name] = {"threshold": t, "test": table}, (model, t)
+        trained[name] = (model, score, t)
+        say(f"  threshold {t}; validation: " + summary(judge(score, t, part["validation"])))
+        left_out = leave_one_out(build, runs)
+        say("  each program left out of training in turn: " + summary(left_out))
+        show(left_out)
+        out[name] = {"threshold": t, "leave_one_out": left_out}
 
-    export(*trained["trees"], runs)
-
-    say("\n== leave one workload out: trained without it, then tested on all its runs")
-    known = [w for w in dict.fromkeys(r["workload"] for r in runs if r["group"] not in HELD_OUT)]
-    for name, build in MODELS.items():
-        tables = {}
-        for w in known:
-            # XMRig variants are one program, so they are left out together
-            gone = {x for x in known if x.startswith("xmrig")} if w.startswith("xmrig") else {w}
-            if len(gone) > 1 and "xmrig-pool" != w:
-                continue
-            train = [r for r in part["train"] if r["workload"] not in gone]
-            val = [r for r in part["validation"] if r["workload"] not in gone]
-            if len(gone) > 1:  # then the other miner is the only miner left to learn from
-                other = [r for r in runs if r["group"] == "unseen"]
-                train += [r for r in other if r["run"] < 7]
-                val += [r for r in other if r["run"] >= 7]
-            _, score = build(train, val)
-            t = choose_threshold(score, val)
-            tables.update(judge(score, t, [r for r in runs if r["workload"] in gone]))
-        say(f"  {name}: " + summary(tables))
-        show(tables)
-        out[name]["leave_one_out"] = tables
-    RESULTS.mkdir(parents=True, exist_ok=True)
-    (RESULTS / "training.txt").write_text("\n".join(LOG) + "\n")
-    (RESULTS / "training.json").write_text(json.dumps(out, indent=1))
+    # decided before the final test is opened: share of left-out miners found minus share of left-out innocents flagged
+    def merit(name):
+        c = counts(out[name]["leave_one_out"])
+        return c["alarms"] / c["innocent"] - c["found"] / c["miners"]
+    chosen = min(MODELS, key=merit)
+    say(f"\nchosen: {chosen} (left-out miners found minus left-out innocents flagged: "
+        + ", ".join(f"{n} {-merit(n):.2f}" for n in MODELS) + ")")
+    out["chosen"] = chosen
+    if final:
+        for name, (model, score, t) in trained.items():
+            say(f"\n== final test: {name}{'  <- chosen' if name == chosen else ''}")
+            for title, key in (("programs seen in training", "test"), ("programs never seen", "held out"),
+                               ("miners without a pool", "offline")):
+                table = judge(score, t, part[key])
+                say(f"  {title}: " + summary(table))
+                show(table)
+                out[name][key] = table
+        if chosen != "lstm":
+            raise SystemExit("only the LSTM has an export")
+        export(*trained["lstm"], runs)
+        RESULTS.mkdir(parents=True, exist_ok=True)
+        (RESULTS / "training.txt").write_text("\n".join(LOG) + "\n")
+        (RESULTS / "training.json").write_text(json.dumps(out, indent=1))
 
 
 if __name__ == "__main__":
