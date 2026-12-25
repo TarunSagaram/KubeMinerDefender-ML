@@ -175,7 +175,7 @@ Every pod's turn came within minutes in this test. In normal use a pod that is n
 
 - One hour in log-only mode beside 12 programs: 15 of 15 looks at miners were called mining, and 0 of
   36 looks at honest pods.
-- With the response on, a renamed XMRig that no rule noticed was slowed and isolated 125 s after it
+- With the response on, a renamed XMRig that no rule noticed was marked and slowed to 10m CPU 125 s after it
   started, and was still there after the next cleanup run.
 - Redis at its CPU limit kept 94% of its speed while it was traced.
 
@@ -273,6 +273,8 @@ Python 3.13 and Flask 3.1.3.
 - A suspect can be harmless, for example a container that installs a tool and runs it. It stays
   isolated until someone removes the `falco` label and restores its CPU, or deletes it.
 - A connection already open when the miner is detected stays open until the pod is deleted.
+- Isolation uses a Kubernetes NetworkPolicy, and those only add up. In a namespace whose own policy
+  allows some traffic, as `ml-lab` does between its pods, that traffic stays allowed for a marked pod.
 - Refused or blocked connections do not trigger the pool-port rule.
 - A pod with no resources set cannot have a CPU limit added in place.
 - Evidence includes the pod definition, with any values written directly into its environment.
