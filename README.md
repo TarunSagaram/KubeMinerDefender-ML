@@ -3,8 +3,7 @@
 **Rules and machine learning against cryptojacking in Kubernetes**
 
 A working implementation of the paper *Multi-Layered Runtime Defense Against Cryptocurrency Mining
-in Kubernetes: Integrating Falco, Policy Engines, and Behavior Analytics* by Tarun Sagaram, Swetha P
-and Prasad B Honnavalli, followed by rule-based improvements and a measured comparison of the two.
+in Kubernetes: Integrating Falco, Policy Engines, and Behavior Analytics* followed by rule-based improvements and a measured comparison of the two.
 
 Falco watches what containers run, a small webhook acts on the alerts, and Kyverno removes and
 prevents bad pods. This version adds a second, heavier level: an eBPF sensor and a small neural
