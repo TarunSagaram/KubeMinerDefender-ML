@@ -7,7 +7,7 @@ One window that shows the real cluster catching miners, or plays back a recorded
 | How | What to do |
 |---|---|
 | Double-click | `demo\CryptojackDemo.exe` |
-| VS Code | Open the `ml-detection` folder and press **Ctrl+Shift+B**, which runs "Demo: live". **Terminal > Run Task** has the others |
+| VS Code | Open the project folder (`ml-detection` on the original laptop) and press **Ctrl+Shift+B**, which runs "Demo: live". **Terminal > Run Task** has the others |
 | Inside a VS Code tab | Run the task "Demo: inside VS Code" and Ctrl+click the address it prints |
 | Terminal | `python demo/app.py`, with `--live`, `--replay`, `--no-window` or `--stop` |
 

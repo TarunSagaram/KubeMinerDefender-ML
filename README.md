@@ -1,4 +1,6 @@
-# Runtime defense against cryptojacking in Kubernetes
+# KubeMinerDefender-ML
+
+**Rules and machine learning against cryptojacking in Kubernetes**
 
 A working implementation of the paper *Multi-Layered Runtime Defense Against Cryptocurrency Mining
 in Kubernetes: Integrating Falco, Policy Engines, and Behavior Analytics* by Tarun Sagaram, Swetha P
@@ -10,6 +12,8 @@ network that judge what a program does instead of what it is called.
 
 Everything runs in a CPU-capped Minikube cluster under WSL Ubuntu. The rule-based tests use harmless
 stand-ins. The machine learning tests run real miners against a fake pool, with no internet access.
+
+The version with the rules only is [KubeMinerDefender](https://github.com/TarunSagaram/KubeMinerDefender).
 
 ## Results at a glance
 
