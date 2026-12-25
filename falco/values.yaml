@@ -8,6 +8,8 @@ falco:
   rule_matching: all
 falcoctl:
   artifact:
+    install:
+      enabled: false   # the image holds the same rules and plugin; downloading them at every start can hang
     follow:
       enabled: false   # keep the rules fixed between experiment runs
 falcosidekick:
