@@ -181,6 +181,15 @@ Every pod's turn came within minutes in this test. In normal use a pod that is n
 
 Recorded output: [`results/ml/`](results/ml/).
 
+## The live demo
+
+![The demo window: honest programs run on, one miner is shut down and one is marked as a suspect](docs/images/demo-window.png)
+
+`demo/` holds a window that shows all of this on the running cluster: honest programs, a plain miner the
+rules shut down within seconds, and a renamed one the model marks after two to three minutes. It opens from
+VS Code (**Ctrl+Shift+B** in this folder) or as `CryptojackDemo.exe`, which `demo/build.ps1` builds. It can
+also play back a recorded run without a cluster. The script to follow is in [`demo/README.md`](demo/README.md).
+
 ## Prevention
 
 Two Kyverno rules: every container needs a CPU limit, and images must be Docker official images or
@@ -217,7 +226,6 @@ Stop the cluster with `~/.local/bin/minikube stop -p cryptojack`.
 | `13-check-phase6.sh` | renamed miners, the suspect level and the CPU report |
 | `14-install-prevention.sh` | prevention policies, report only (`enforce` also blocks) |
 | `15-check-phase7.sh` | reports first, then blocking in `miner-lab` |
-
 | `17-deploy-sensor.sh` | the eBPF sensor and the tokens for level 2 |
 | `18-ml-lab.sh up` | the sealed-off lab with the real miners (`act` lets the response work there, `down` removes it) |
 | `19-ml-env.sh` | the Python environment for training |
@@ -241,6 +249,7 @@ Record with `ml/record.py`, train with `ml/train.py final`, and check with `expe
 | `scorer/` | picks the next pod and runs the model |
 | `ml/` | lab programs, recordings, features, training and the model |
 | `k8s/` | namespace, webhook, cleanup, prevention and Prometheus manifests |
+| `demo/` | the live demo: program, window, pods, recorded run and guide |
 | `scripts/` | numbered setup and check scripts |
 | `experiments/` | experiment, check and chart code |
 | `results/` | recorded output of every phase |

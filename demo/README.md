@@ -22,7 +22,7 @@ Closing the window removes the demo pods, and stops the cluster if the demo star
 | 2 | Wait for "does not look like a miner", then press **Launch miners** | Two miners arrive | "One hides its name." |
 | 3 | | `xmrig` goes grey within seconds | "The rules know its name and options." |
 | 4 | Point at the coins | `report-sync` earns answers at the fake pool | "No rule sees this one." |
-| 5 | Wait about two minutes | The model watches it for 60 s, then shows six scores | "It judges what a program does, not its name." |
+| 5 | Wait two to three minutes | The model watches it for 60 s, then shows six scores | "It judges what a program does, not its name." |
 | 6 | | `report-sync` turns amber and its CPU drops | "Slowed, and it can open no new connections. Not deleted: the model can be wrong." |
 | 7 | Press **Remove** on its card | It goes grey and the coins stop | "A person makes the last decision." |
 
