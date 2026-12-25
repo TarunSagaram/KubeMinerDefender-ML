@@ -1,0 +1,16 @@
+# A miner that hides behind a busier honest program. Neither level catches it.
+apiVersion: v1
+kind: Pod
+metadata: {name: backup-job, namespace: demo, labels: {demo: backup-job}}
+spec:
+  activeDeadlineSeconds: 2700          # never left running by accident
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 1
+  automountServiceAccountToken: false
+  enableServiceLinks: false
+  containers:
+  - name: main
+    image: ml-work:0.1.6
+    imagePullPolicy: IfNotPresent
+    args: [decoy, host=10.96.77.10, threads=1]
+    resources: {limits: {cpu: 200m, memory: 400Mi}, requests: {cpu: 20m, memory: 32Mi}}

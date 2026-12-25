@@ -4,7 +4,7 @@ set -euo pipefail
 source "$(dirname "$0")/env.sh"
 case "${1:-}" in
   up)
-    image=ml-work:0.1.5
+    image=ml-work:0.1.6
     docker build -q -t $image "$ROOT/ml/workloads" >/dev/null
     minikube -p "$PROFILE" image load $image
     k apply -f "$ROOT/k8s/ml-lab.yaml"

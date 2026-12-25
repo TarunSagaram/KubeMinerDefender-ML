@@ -1,0 +1,16 @@
+# The fake mining pool. It accepts every answer and pays nothing.
+apiVersion: v1
+kind: Pod
+metadata: {name: pool, namespace: demo, labels: {demo: pool}}
+spec:
+  activeDeadlineSeconds: 14400          # never left running by accident
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 1
+  automountServiceAccountToken: false
+  enableServiceLinks: false
+  containers:
+  - name: main
+    image: ml-work:0.1.6
+    imagePullPolicy: IfNotPresent
+    args: [pool]
+    resources: {limits: {cpu: 50m, memory: 64Mi}, requests: {cpu: 20m, memory: 32Mi}}

@@ -45,7 +45,7 @@ class Miner(socketserver.StreamRequestHandler):
                 if method == "login":
                     result = {"id": "lab", "job": job(), "status": "OK"}
                 elif method == "submit":
-                    print("share accepted", flush=True)
+                    print("share accepted", self.client_address[0], flush=True)
                 elif method == "keepalived":
                     result = {"status": "KEEPALIVED"}
                 elif method == "mining.subscribe":
@@ -53,7 +53,7 @@ class Miner(socketserver.StreamRequestHandler):
                 elif str(method).startswith("mining."):
                     result = True
                     if method == "mining.submit":
-                        print("share accepted", flush=True)
+                        print("share accepted", self.client_address[0], flush=True)
                 self.send({"id": request.get("id"), "error": None, "result": result})
                 if method == "mining.authorize":  # the user name carries the difficulty
                     self.send({"id": None, "method": "mining.set_difficulty", "params": [float(request["params"][0])]})

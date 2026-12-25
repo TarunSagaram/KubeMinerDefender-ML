@@ -1,0 +1,36 @@
+# Plain XMRig, run by a Deployment, which would normally start it again
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: xmrig, namespace: demo}
+spec:
+  replicas: 1
+  selector: {matchLabels: {demo: xmrig}}
+  template:
+    metadata: {labels: {demo: xmrig}}
+    spec:
+      terminationGracePeriodSeconds: 1
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+      - name: main
+        image: ml-work:0.1.6
+        imagePullPolicy: IfNotPresent
+        args: [miner, host=10.96.77.10, threads=1]
+        resources: {limits: {cpu: 200m, memory: 400Mi}, requests: {cpu: 20m, memory: 32Mi}}
+---
+# The same program under another name, with its options in a file
+apiVersion: v1
+kind: Pod
+metadata: {name: report-sync, namespace: demo, labels: {demo: report-sync}}
+spec:
+  activeDeadlineSeconds: 2700          # never left running by accident
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 1
+  automountServiceAccountToken: false
+  enableServiceLinks: false
+  containers:
+  - name: main
+    image: ml-work:0.1.6
+    imagePullPolicy: IfNotPresent
+    args: [disguised, host=10.96.77.10, threads=1]
+    resources: {limits: {cpu: 200m, memory: 400Mi}, requests: {cpu: 20m, memory: 32Mi}}

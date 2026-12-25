@@ -1,0 +1,68 @@
+apiVersion: v1
+kind: Pod
+metadata: {name: web-shop, namespace: demo, labels: {demo: web-shop}}
+spec:
+  activeDeadlineSeconds: 2700          # never left running by accident
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 1
+  automountServiceAccountToken: false
+  enableServiceLinks: false
+  containers:
+  - name: main
+    image: nginx:stable-alpine
+    imagePullPolicy: IfNotPresent
+    resources: {limits: {cpu: 100m, memory: 64Mi}, requests: {cpu: 20m, memory: 32Mi}}
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: orders-api, namespace: demo, labels: {demo: orders-api}}
+spec:
+  activeDeadlineSeconds: 2700          # never left running by accident
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 1
+  automountServiceAccountToken: false
+  enableServiceLinks: false
+  containers:
+  - name: main
+    image: ml-work:0.1.6
+    imagePullPolicy: IfNotPresent
+    args: [api]
+    resources: {limits: {cpu: 100m, memory: 64Mi}, requests: {cpu: 20m, memory: 32Mi}}
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: video-encoder, namespace: demo, labels: {demo: video-encoder}}
+spec:
+  activeDeadlineSeconds: 2700          # never left running by accident
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 1
+  automountServiceAccountToken: false
+  enableServiceLinks: false
+  containers:
+  - name: main
+    image: ml-work:0.1.6
+    imagePullPolicy: IfNotPresent
+    args: [video, variant=1, threads=1]
+    resources: {limits: {cpu: 150m, memory: 384Mi}, requests: {cpu: 20m, memory: 32Mi}}
+---
+# Customers of the shop and the API
+apiVersion: v1
+kind: Pod
+metadata: {name: visitors, namespace: demo, labels: {demo: visitors}}
+spec:
+  activeDeadlineSeconds: 2700          # never left running by accident
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 1
+  automountServiceAccountToken: false
+  enableServiceLinks: false
+  containers:
+  - name: shop
+    image: ml-work:0.1.6
+    imagePullPolicy: IfNotPresent
+    args: [http-load, host=10.96.77.11, rate=20]
+    resources: {limits: {cpu: 50m, memory: 64Mi}, requests: {cpu: 20m, memory: 32Mi}}
+  - name: api
+    image: ml-work:0.1.6
+    imagePullPolicy: IfNotPresent
+    args: [http-load, "host=10.96.77.12:8080", rate=5]
+    resources: {limits: {cpu: 50m, memory: 64Mi}, requests: {cpu: 20m, memory: 32Mi}}

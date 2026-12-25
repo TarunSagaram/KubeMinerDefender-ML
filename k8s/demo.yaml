@@ -1,0 +1,59 @@
+# The live demo's namespace. Real miners run here, capped, with no way out, for a few minutes at a time.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demo
+  labels:
+    miner-response/scale-owner: "true"   # the plain miner's Deployment is scaled to zero when it is caught
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata: {name: demo-cap, namespace: demo}
+spec:
+  hard: {limits.cpu: 1200m, limits.memory: 2Gi}
+---
+# Nothing may connect anywhere ...
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: nothing-by-default, namespace: demo}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+# ... except demo pods to each other, and only while they are not marked. Network policies add up, so
+# this rule has to leave marked pods out: the webhook's own block could not take the permission back.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: unmarked-pods-only, namespace: demo}
+spec:
+  podSelector: {matchExpressions: [{key: falco, operator: DoesNotExist}]}
+  policyTypes: [Ingress, Egress]
+  ingress: [{from: [{podSelector: {}}]}]
+  egress: [{to: [{podSelector: {}}]}]
+---
+# Fixed addresses, because not even name lookups leave this namespace
+apiVersion: v1
+kind: Service
+metadata: {name: pool, namespace: demo}
+spec: {clusterIP: 10.96.77.10, selector: {demo: pool}, ports: [{port: 443}]}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: web-shop, namespace: demo}
+spec: {clusterIP: 10.96.77.11, selector: {demo: web-shop}, ports: [{port: 80}]}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: orders-api, namespace: demo}
+spec: {clusterIP: 10.96.77.12, selector: {demo: orders-api}, ports: [{port: 8080}]}
+---
+# The same one-minute cleanup as in miner-lab
+apiVersion: policies.kyverno.io/v1
+kind: NamespacedDeletingPolicy
+metadata: {name: delete-falco-miner-pods, namespace: demo}
+spec:
+  schedule: "*/1 * * * *"
+  matchConstraints:
+    resourceRules:
+    - {apiGroups: [""], apiVersions: ["v1"], operations: ["*"], resources: ["pods"]}
+    objectSelector: {matchLabels: {falco: miner}}

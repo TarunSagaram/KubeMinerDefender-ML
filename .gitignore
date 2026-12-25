@@ -3,3 +3,7 @@ researchpaperf2.pdf
 # Recording log and raw copies
 ml/data/*.log
 __pycache__/
+demo/runs/
+demo/build/
+demo/.venv/
+demo/CryptojackDemo.exe

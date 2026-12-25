@@ -1,0 +1,30 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Demo: live",
+      "detail": "Start the cluster if needed and open the demo window",
+      "type": "process", "command": "python", "args": ["-B", "demo/app.py", "--live"],
+      "group": { "kind": "build", "isDefault": true },
+      "presentation": { "panel": "dedicated", "clear": true }, "problemMatcher": []
+    },
+    {
+      "label": "Demo: replay",
+      "detail": "Play the recorded run; needs no cluster",
+      "type": "process", "command": "python", "args": ["-B", "demo/app.py", "--replay"],
+      "presentation": { "panel": "dedicated", "clear": true }, "problemMatcher": []
+    },
+    {
+      "label": "Demo: inside VS Code",
+      "detail": "Ctrl+click the address it prints to open the demo in an editor tab; Ctrl+C ends it",
+      "type": "process", "command": "python", "args": ["-B", "demo/app.py", "--no-window"],
+      "presentation": { "panel": "dedicated", "clear": true }, "problemMatcher": []
+    },
+    {
+      "label": "Demo: stop",
+      "detail": "Remove the demo pods and stop the cluster",
+      "type": "process", "command": "python", "args": ["-B", "demo/app.py", "--stop"],
+      "presentation": { "panel": "dedicated", "clear": true }, "problemMatcher": []
+    }
+  ]
+}

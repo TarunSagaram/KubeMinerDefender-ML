@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cryptojacking defense, live</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --ink: #15211c; --soft: #51605a; --page: #edf1ef; --panel: #fff; --line: #cfd8d3;
+  --good: #1b7f4c; --good-bg: #e6f4ec; --bad: #bf2a24; --bad-bg: #fdebe9;
+  --warn: #9a5b00; --warn-mark: #e09a10; --warn-bg: #fff4dc; --look: #1f5fc4; --look-bg: #e8f0fd; --off: #6a7671; --off-bg: #e4e9e6;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { background: var(--page); color: var(--ink); font: 16px/1.35 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums; display: grid; grid-template-rows: auto minmax(0, 1.45fr) minmax(0, 1fr); gap: 14px; padding: 14px 20px 18px; min-height: 640px; }
+button { font: inherit; font-weight: 600; color: var(--ink); background: var(--panel); border: 1.5px solid var(--line); border-radius: 8px; padding: 7px 14px; cursor: pointer; }
+button:hover:enabled { border-color: var(--ink); }
+button:focus-visible { outline: 3px solid var(--look); outline-offset: 2px; }
+button:disabled { opacity: .42; cursor: default; }
+button.main { background: var(--ink); color: #fff; border-color: var(--ink); }
+button.danger { background: var(--bad); color: #fff; border-color: var(--bad); }
+[hidden] { display: none !important; }
+
+header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+h1 { font-size: 21px; font-weight: 700; margin-right: 6px; }
+#badge { font-weight: 600; padding: 3px 12px; border-radius: 99px; background: var(--off-bg); margin-right: auto; }
+#badge.live { background: var(--good-bg); color: var(--good); }
+#badge.replay { background: var(--warn-bg); color: var(--warn); }
+
+#pods { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px 14px; }
+#pods h2 { grid-column: 1 / -1; }
+h2 { font-size: 16px; font-weight: 600; color: var(--soft); }
+.card { background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 10px 14px; display: flex; flex-direction: column; min-height: 0; position: relative; overflow: hidden; transition: background .5s, border-color .5s; }
+.card .name { font-size: 22px; font-weight: 700; line-height: 1.2; }
+.card .what { color: var(--soft); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .state { font-weight: 600; font-size: 17px; margin-top: 3px; min-height: 22px; }
+.card svg { flex: 1 1 0; min-height: 0; width: 100%; margin-top: 4px; }
+.card .cpu { font-size: 15px; color: var(--soft); }
+.card .choice { display: flex; gap: 8px; margin-top: 5px; }
+.card .choice button { flex: 1; padding: 4px 8px; }
+.card.absent { background: transparent; border-style: dashed; }
+.card.absent .state, .card.absent .cpu { color: var(--off); font-weight: 400; }
+.card.good { border-color: var(--good); } .card.good .state { color: var(--good); }
+.card.bad { border-color: var(--bad); background: var(--bad-bg); } .card.bad .state { color: var(--bad); }
+.card.warn { border-color: var(--warn-mark); background: var(--warn-bg); } .card.warn .state { color: var(--warn); }
+.card.off { background: var(--off-bg); border-color: var(--off); } .card.off .state { color: var(--ink); }
+.card.off .name { text-decoration: line-through; text-decoration-thickness: 2px; }
+.card > * { position: relative; z-index: 1; }
+.card.watched::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 34%; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(31 95 196 / .2)); border-right: 2px solid var(--look); animation: scan 2.4s ease-in-out infinite alternate; }
+@keyframes scan { from { transform: translateX(-100%); } to { transform: translateX(294%); } }
+#pool .total { font-size: 46px; font-weight: 700; line-height: 1.05; margin-top: auto; }
+#pool .rate { color: var(--soft); font-size: 14px; margin-bottom: auto; }
+.coin { position: fixed; width: 20px; height: 20px; border-radius: 50%; background: #f2b632; border: 2.5px solid #a86f00; z-index: 5; pointer-events: none; }
+
+#below { display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 14px; min-height: 0; }
+.panel { background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 16px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.panel h2 { color: var(--ink); }
+.panel svg { flex: 1 1 0; min-height: 0; width: 100%; }
+.key { display: flex; gap: 18px; font-size: 14px; color: var(--soft); }
+.key i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+#model-says { font-weight: 600; min-height: 22px; }
+#looks { font-size: 14px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#log { list-style: none; padding: 0; overflow: hidden; margin-top: 4px; display: flex; flex-direction: column; gap: 3px; }
+#log li { display: grid; grid-template-columns: 46px 1fr; font-size: 15px; }
+#log time { color: var(--soft); }
+#log li:first-child { font-weight: 600; }
+
+#cover { position: fixed; inset: 0; background: var(--page); display: grid; place-content: center; justify-items: start; gap: 20px; z-index: 10; padding: 40px; }
+#cover h1 { font-size: 42px; line-height: 1.1; letter-spacing: -.01em; max-width: 17em; }
+#cover p { font-size: 18px; color: var(--soft); max-width: 38em; }
+#cover .ways { display: flex; gap: 14px; }
+#cover .ways button { font-size: 18px; padding: 12px 24px; }
+#steps { list-style: none; padding: 0; font-size: 20px; display: grid; gap: 10px; }
+#steps li { display: grid; grid-template-columns: 34px 1fr; color: var(--soft); }
+#steps li.busy, #steps li.ok { color: var(--ink); } #steps li.ok b { color: var(--good); } #steps li.failed, #steps li.failed b { color: var(--bad); }
+#steps li.busy b { width: 18px; height: 18px; margin-top: 4px; border: 3px solid var(--line); border-top-color: var(--look); border-radius: 50%; animation: turn 1s linear infinite; }
+@keyframes turn { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { *, *::after { animation: none !important; transition: none !important; } }
+@media (max-height: 700px) { .card .what { display: none; } }
+@media (max-height: 800px) { body { gap: 10px; padding: 10px 16px 12px; } #pool .total { font-size: 36px; } }
+@media (max-width: 900px) { #pods { grid-template-columns: 1fr 1fr; grid-template-rows: none; grid-auto-rows: minmax(130px, auto); } #pods h2 { align-self: end; } #below { grid-template-columns: 1fr; grid-auto-rows: 230px; } body { display: block; } body > * { margin-bottom: 14px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Cryptojacking defense</h1>
+  <span id="badge" role="status"></span>
+  <span id="live-buttons">
+    <button data-do="honest">Start honest programs</button>
+    <button data-do="miners">Launch miners</button>
+    <button data-do="decoy">Launch one that gets away</button>
+    <button data-do="clean">Clean up</button>
+  </span>
+  <span id="replay-buttons">
+    <button data-speed="1">1×</button> <button data-speed="2">2×</button> <button data-speed="4">4×</button>
+    <button data-do="replay">Play from the start</button>
+  </span>
+  <button data-do="home">Leave</button>
+</header>
+<main id="pods">
+  <h2>Honest programs</h2>
+  <h2 id="miners-title">Miners</h2>
+</main>
+<section id="below">
+  <div class="panel"><h2>CPU used, live</h2>
+    <div class="key"><span><i style="background:var(--good)"></i>honest programs</span><span><i style="background:var(--bad)"></i>miners</span></div>
+    <svg id="cpu" role="img" aria-label="CPU used by honest programs and by miners over the last five minutes"></svg></div>
+  <div class="panel"><h2>What the model sees</h2><div id="model-says"></div>
+    <svg id="model" role="img" aria-label="Scores of the six ten-second windows"></svg><div id="looks"></div></div>
+  <div class="panel"><h2>What just happened</h2><ol id="log" aria-live="polite"></ol></div>
+</section>
+<div id="cover"></div>
+
+<script>
+"use strict";
+const KEY = "__KEY__", $ = id => document.getElementById(id);
+const PODS = {
+  "web-shop": "Web server, nginx", "orders-api": "Small web service", "video-encoder": "Encodes video all the time",
+  "visitors": "Customers of the shop and the API",
+  "xmrig": "XMRig, a real miner, under its own name", "report-sync": "XMRig under another name",
+  "backup-job": "XMRig behind a busier honest program",
+};
+const MINERS = ["xmrig", "report-sync", "backup-job"], THRESHOLD = 0.93, NEEDED = 4;
+const RULES = {
+  "Crypto Miner XMRig Detected": n => `Falco recognised ${n} as a known miner.`,
+  "Crypto Miner Options Detected": n => `Falco saw ${n} use options only miners use.`,
+  "Drop and execute new binary in container": n => `Falco saw ${n} run a program that was not in its image.`,
+  "Connection to Mining Pool Port": n => `Falco saw ${n} connect to a mining pool port.`,
+};
+const STEPS = { docker: "Docker in Ubuntu", cluster: "The Kubernetes cluster", detectors: "Falco, the model, the webhook and Kyverno", pool: "The sealed demo space and its fake pool" };
+let s, lastT = 0, lastAt = 0;
+
+const fresh = () => ({ mode: "", speed: 1, pods: {}, cpu: [], shares: [], total: 0, watch: null, verdict: null, looks: [], log: [], steps: {}, failed: null, ended: false });
+const press = (what, pod, speed) => fetch("/press", { method: "POST", headers: { "X-Demo-Key": KEY }, body: JSON.stringify({ do: what, pod, speed }) }).catch(() => {});
+const now = () => s.ended ? lastT : lastT + Math.min(3, (performance.now() - lastAt) / 1000 * s.speed);
+const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+const say = (t, text) => { if (s.log[0]?.text !== text) s.log.unshift({ t, text }); s.log.length = Math.min(s.log.length, 10); };
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const set = (e, text) => { if (e.textContent !== text) e.textContent = text; };
+
+// --- cards, made once
+const cards = {};
+for (const [name, what] of Object.entries(PODS)) {
+  const card = el("article", "card absent");
+  const parts = { card, state: el("div", "state"), cpu: el("div", "cpu"), choice: el("div", "choice") };
+  parts.svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  parts.svg.setAttribute("aria-hidden", "true");
+  card.append(el("div", "name", name), el("div", "what", what), parts.state, parts.svg, parts.cpu, parts.choice);
+  if (MINERS.includes(name)) { const b = el("button", "danger", "Remove"); b.onclick = () => press("remove", name); parts.choice.append(b); }
+  const r = el("button", "", "Release"); r.onclick = () => press("release", name); parts.choice.append(r);
+  MINERS.includes(name) ? $("pods").append(card) : $("miners-title").before(card);
+  cards[name] = parts;
+}
+const pool = el("article", "card"); pool.id = "pool";
+pool.append(el("div", "name", "Fake mining pool"), el("div", "what", "Accepts the miners' work and pays nothing"), el("div", "total", "0"), el("div", "rate"));
+$("pods").append(pool);
+
+// --- events: what happened, in order
+const on = {
+  mode(e) { s = Object.assign(fresh(), { mode: e.mode, info: e, speed: e.speed || 1 }); lastT = 0; },
+  step(e) { s.steps[e.name] = e.state; if (e.state === "failed") s.failed = e.name; },
+  not_ready(e) { s.failed = e.part; },
+  speed(e) { s.speed = e.speed; },
+  end() { s.ended = true; },
+  press(e) {
+    if (e.do === "clean") { s.pods = {}; s.watch = s.verdict = null; s.looks = []; }
+    if (e.name && s.pods[e.name] && e.do === "remove") s.pods[e.name].removed = true;
+    say(e.t, { honest: "Starting the honest programs.", miners: "Two miners arrive. One of them hides its name.", decoy: "A third miner arrives, behind a busy honest program.",
+      clean: "Cleaned up.", remove: `A person decided: remove ${e.name}.`, release: `A person decided: release ${e.name}.` }[e.do]);
+  },
+  pod(e) {
+    const old = s.pods[e.name], again = !old || (old.state === "gone" && e.state !== "gone");
+    if (!(e.name in PODS) || (!old && ["gone", "stopping"].includes(e.state))) return;
+    const p = s.pods[e.name] = Object.assign(again ? { used: [], full: e.limit } : old, e);
+    if (again) return;
+    if (e.state === "gone" && p.miner) say(e.t, p.removed ? `${e.name} is removed.` : `${e.name} is shut down.`);
+    if (e.state === "ended") say(e.t, `${e.name} ended by itself${e.why ? ` (${e.why})` : ""}.`);
+    if (!e.level) p.level = null;
+  },
+  response(e) {
+    const n = e.name, p = s.pods[n];
+    if (e.error) return say(e.t, `A step failed for ${n}: ${e.step}, ${e.error}.`);
+    if (e.step === "received") { if (RULES[e.rule]) say(e.t, RULES[e.rule](n)); if (p) p.by = e.rule === "ML Mining Behaviour" ? "the model" : "the rules"; }
+    if (e.step === "cpu") say(e.t, `${n} gets the smallest CPU limit there is.`);
+    if (e.step === "evidence") say(e.t, `Evidence about ${n} is saved.`);
+    if (e.step === "labelled") say(e.t, e.level === "miner" ? `${n} is marked as a miner.` : `${n} is a suspect and can open no new connections.`);
+    if (e.step === "owner" && /^scaled/.test(e.result)) say(e.t, `${n} is told to stay off, so it will not come back.`);
+  },
+  watch(e) { s.watch = e; s.verdict = null; say(e.t, `The model starts a closer look at ${e.name}.`); },
+  verdict(e) {
+    s.watch = null; s.verdict = e; const p = s.pods[e.name]; if (p) p.judged = e.mining;
+    s.looks.unshift(`${e.name}: ${e.mining ? "mining" : "not mining"}`);
+    say(e.t, e.mining ? `The model: ${e.name} behaves like a miner.` : `The model: ${e.name} does not look like a miner.`);
+  },
+  share(e, old) { s.total = e.total; s.shares.push(e.t); if (!old) coin(e.name); },
+  cpu(e) {
+    let good = 0, bad = 0;
+    for (const [n, v] of Object.entries(e.used)) {
+      const p = s.pods[n]; if (!p) continue;
+      p.used.push([e.t, v]); if (p.used.length > 130) p.used.shift();
+      p.miner ? bad += v : good += v;
+    }
+    s.cpu.push([e.t, good, bad]); if (s.cpu.length > 310) s.cpu.shift();
+  },
+  problem(e) { say(e.t, `That did not work: ${e.text || e.do}`); },
+};
+
+function coin(name) {
+  const from = cards[name]?.card.getBoundingClientRect(), to = pool.getBoundingClientRect();
+  if (!from || document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = el("div", "coin"); document.body.append(c);
+  const x = r => r.left + r.width / 2, y = r => r.top + r.height / 2;
+  c.animate([{ transform: `translate(${x(from)}px, ${y(from)}px)` }, { transform: `translate(${(x(from) + x(to)) / 2}px, ${y(to) - 70}px)` }, { transform: `translate(${x(to)}px, ${y(to)}px)` }],
+    { duration: 1100, easing: "ease-in-out" }).onfinish = () => c.remove();
+}
+
+// --- drawing the current state
+function look(name, p) {  // [class, icon and words]
+  if (!p) return ["absent", MINERS.includes(name) ? "Not launched" : "Not started"];
+  if (p.state === "stopping" && p.level === "miner") return ["warn", "▲ Caught, shutting down"];
+  if (p.state === "gone" || p.state === "stopping") return p.removed ? ["off", "■ Removed by a person"] : p.level || p.by ? ["off", `■ Shut down by ${p.by || "the rules"}`] : ["off", "■ Stopped"];
+  if (p.state === "ended") return ["off", `■ Ended${p.why ? ": " + p.why : ""}`];
+  if (p.level === "miner") return ["warn", "▲ Caught, shutting down"];
+  if (p.level === "suspect") return ["warn", "▲ Suspect: slowed and restricted"];
+  if (p.state === "starting") return [p.miner ? "bad" : "good", "… Starting"];
+  if (s.watch?.name === name) return [p.miner ? "bad" : "good", "◎ The model is looking at it"];
+  if (p.miner) return ["bad", p.judged === false ? "● Mining, and the model missed it" : "● Mining, not noticed yet"];
+  return ["good", p.judged === false ? "● Running, checked by the model" : "● Running"];
+}
+function sparkline(svg, p, colour) {
+  const w = svg.clientWidth, h = svg.clientHeight; if (!w || h < 8) return;
+  const t1 = now(), top = p.full * 1.12 || 1, x = t => w - (t1 - t) / 120 * w, y = v => h - 2 - Math.min(v / top, 1) * (h - 4);
+  const pts = p.used.filter(u => t1 - u[0] < 121).map(u => `${x(u[0]).toFixed(1)},${y(u[1]).toFixed(1)}`);
+  svg.innerHTML = pts.length < 2 ? "" : `<polygon points="${pts[0].split(",")[0]},${h} ${pts.join(" ")} ${pts.at(-1).split(",")[0]},${h}" fill="${colour}" opacity=".16"/><polyline points="${pts.join(" ")}" fill="none" stroke="${colour}" stroke-width="2.5" stroke-linejoin="round"/>`;
+}
+function draw() {
+  if (!s) return;
+  const showing = ["live", "replay"].includes(s.mode);
+  $("cover").hidden = showing;
+  document.querySelectorAll("header, #pods, #below").forEach(e => e.inert = !showing);
+  if (!showing) return cover();
+  const badge = $("badge");
+  badge.className = s.mode; set(badge, s.mode === "live" ? "● Live cluster" : `▶ Recorded run, ${s.info.date}${s.speed > 1 ? `, at ${s.speed}× speed` : ""}${s.ended ? ", finished" : ""}`);
+  $("live-buttons").hidden = s.mode !== "live"; $("replay-buttons").hidden = s.mode !== "replay";
+  const active = n => s.pods[n] && !["gone", "ended"].includes(s.pods[n].state);
+  document.querySelector('[data-do="honest"]').disabled = ["web-shop", "orders-api", "video-encoder"].some(active);
+  document.querySelector('[data-do="miners"]').disabled = active("xmrig") || active("report-sync");
+  document.querySelector('[data-do="decoy"]').disabled = active("backup-job");
+  document.querySelectorAll("[data-speed]").forEach(b => b.className = +b.dataset.speed === s.speed ? "main" : "");
+
+  const colours = { good: "#1b7f4c", bad: "#bf2a24", warn: "#e09a10", off: "#6a7671", absent: "#6a7671" };
+  for (const [name, c] of Object.entries(cards)) {
+    const p = s.pods[name], [cls, words] = look(name, p), watched = s.watch?.name === name;
+    const wanted = `card ${cls}${watched ? " watched" : ""}`; if (c.card.className !== wanted) c.card.className = wanted;
+    set(c.state, words);
+    c.choice.hidden = !(s.mode === "live" && p?.level === "suspect" && p.state === "running" && !p.removed);
+    const recentUse = p?.used.slice(-4).map(u => u[1]), running = p && !["gone", "ended"].includes(p.state);
+    set(c.cpu, running && recentUse.length ? `${Math.round(recentUse.reduce((a, b) => a + b) / recentUse.length)}m of ${p.limit}m CPU` : "");
+    p ? sparkline(c.svg, p, colours[cls]) : c.svg.innerHTML = "";
+  }
+  set(pool.querySelector(".total"), String(s.total));
+  const recent = s.shares.filter(t => now() - t < 60).length;
+  set(pool.querySelector(".rate"), `answers accepted, ${recent} in the last minute`);
+  chart(); model();
+  const lines = s.log.map(l => `${clock(l.t)}|${l.text}`).join("\n");
+  if ($("log").dataset.lines !== lines) {
+    $("log").dataset.lines = lines;
+    $("log").replaceChildren(...s.log.map(l => { const li = el("li"); li.append(el("time", "", clock(l.t)), el("span", "", l.text)); return li; }));
+  }
+}
+function chart() {
+  const svg = $("cpu"), w = svg.clientWidth, h = svg.clientHeight; if (!w || h < 40) return;
+  const t1 = now(), L = 46, B = 22, high = Math.max(400, ...s.cpu.map(c => Math.max(c[1], c[2])));
+  const step = high > 600 ? 200 : 100, top = Math.ceil(high / step) * step, x = t => w - 8 - (t1 - t) / 300 * (w - L - 8), y = v => h - B - v / top * (h - B - 10);
+  let out = "";
+  for (let v = 0; v <= top; v += step) out += `<line x1="${L}" x2="${w}" y1="${y(v)}" y2="${y(v)}" stroke="#e1e7e4"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="13" fill="#51605a">${v}m</text>`;
+  for (const m of [5, 3, 1]) out += `<text x="${x(t1 - m * 60)}" y="${h - 4}" text-anchor="${m === 5 ? "start" : "middle"}" font-size="13" fill="#51605a">${m} min ago</text>`;
+  const pts = s.cpu.filter(c => t1 - c[0] <= 300);
+  for (const [i, colour] of [[1, "#1b7f4c"], [2, "#bf2a24"]])
+    out += `<polyline points="${pts.map(c => `${x(c[0]).toFixed(1)},${y(c[i]).toFixed(1)}`).join(" ")}" fill="none" stroke="${colour}" stroke-width="3" stroke-linejoin="round"/>`;
+  svg.innerHTML = out;
+}
+function model() {
+  const svg = $("model"), w = svg.clientWidth, h = svg.clientHeight, v = s.verdict, watch = s.watch;
+  const seconds = watch ? Math.min(watch.seconds, Math.max(0, now() - watch.t)) : 0;
+  const high = v ? v.scores.filter(x => x >= THRESHOLD).length : 0;
+  set($("model-says"), watch ? (seconds >= watch.seconds ? `${watch.name}: scoring …` : `Watching ${watch.name}, ${Math.ceil(watch.seconds - seconds)} s left`)
+    : v ? `${v.name}: ${high} of ${v.scores.length} windows look like mining` : "Waiting for a busy pod");
+  set($("looks"), s.looks.length ? `Looks so far: ${s.looks.join(" · ")}` : "It looks at one pod at a time, for 60 seconds.");
+  if (!w || h < 40) return;
+  const y = x => h - 20 - x * (h - 34), bw = Math.min(64, (w - 130) / 6 - 10), x0 = i => 6 + i * (bw + 10);
+  let out = "";
+  for (let i = 0; i < 6; i++) {
+    out += `<rect x="${x0(i)}" y="${y(1)}" width="${bw}" height="${y(0) - y(1)}" rx="5" fill="#edf1ef"/>`;
+    if (watch) out += `<rect x="${x0(i)}" y="${y(0) - 6}" width="${bw * Math.max(0, Math.min(1, seconds / 10 - i))}" height="6" rx="3" fill="#1f5fc4"/>`;
+    if (v && v.scores[i] != null) out += `<rect x="${x0(i)}" y="${y(Math.max(v.scores[i], .02))}" width="${bw}" height="${y(0) - y(Math.max(v.scores[i], .02))}" rx="5" fill="${v.scores[i] >= THRESHOLD ? "#bf2a24" : "#8a9691"}"/>`;
+    out += `<text x="${x0(i) + bw / 2}" y="${h - 4}" text-anchor="middle" font-size="13" fill="#51605a">${v ? v.scores[i]?.toFixed(2) ?? "" : `${i * 10 + 10} s`}</text>`;
+  }
+  const end = x0(5) + bw + 8;
+  out += `<line x1="0" x2="${end}" y1="${y(THRESHOLD)}" y2="${y(THRESHOLD)}" stroke="#15211c" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${end + 4}" y="${y(THRESHOLD) + 5}" font-size="13" fill="#15211c">looks like mining</text><text x="${end + 4}" y="${y(THRESHOLD) + 23}" font-size="13" fill="#51605a">${NEEDED} of 6 needed</text>`;
+  svg.innerHTML = out;
+}
+function cover() {
+  const c = $("cover"), can = s.info || {}, state = JSON.stringify([s.mode, s.steps, s.failed, can]);
+  if (c.dataset.state === state) return;
+  c.dataset.state = state;
+  const button = (what, text, main, off) => { const b = el("button", main ? "main" : "", text); b.onclick = () => press(what); b.disabled = !!off; return b; };
+  const ways = el("div", "ways");
+  if (s.mode === "home") {
+    ways.append(button("live", "Live demo", can.can_go_live, !can.can_go_live), button("replay", "Recorded run", !can.can_go_live, !can.can_replay));
+    c.replaceChildren(el("h1", "", "Watch a Kubernetes cluster catch the miners hiding in it"),
+      el("p", "", can.can_go_live ? "The live demo runs real programs and real miners in the cluster on this laptop. The recorded run plays back an earlier live demo."
+        : "This computer has no demo cluster, so only the recorded run is available."), ways);
+  } else {
+    const list = el("ul"); list.id = "steps";
+    for (const [name, text] of Object.entries(STEPS)) {
+      const li = el("li", s.steps[name] || ""); li.append(el("b", "", { ok: "✓", failed: "✕", busy: "" }[s.steps[name]] ?? "○"), el("span", "", text)); list.append(li);
+    }
+    if (s.failed) ways.append(button("live", "Try again", true), button("replay", "Play the recorded run")); else ways.append(button("home", "Cancel"));
+    c.replaceChildren(el("h1", "", s.failed ? "The cluster is not ready" : "Getting the cluster ready"),
+      el("p", "", s.failed ? `This part did not start: ${STEPS[s.failed] || s.failed}.` : "This takes a minute or two if the cluster was off."), list, ways);
+  }
+}
+
+document.querySelectorAll("header [data-do]").forEach(b => b.onclick = () => press(b.dataset.do));
+document.querySelectorAll("[data-speed]").forEach(b => b.onclick = () => press("speed", null, +b.dataset.speed));
+const feed = new EventSource("/events");
+let opened = 0;
+feed.onopen = () => { opened = performance.now(); };
+feed.onmessage = m => {
+  const e = JSON.parse(m.data), old = performance.now() - opened < 700;
+  if (!s && e.kind !== "mode") return;
+  on[e.kind]?.(e, old);
+  lastT = e.t; lastAt = performance.now();
+  if (["mode", "step", "not_ready"].includes(e.kind)) draw();
+};
+feed.onerror = () => { if (s) { $("badge").className = ""; set($("badge"), "Connection to the demo program lost"); } };
+setInterval(draw, 250);
+</script>
+</body>
+</html>

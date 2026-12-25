@@ -274,7 +274,8 @@ Python 3.13 and Flask 3.1.3.
   isolated until someone removes the `falco` label and restores its CPU, or deletes it.
 - A connection already open when the miner is detected stays open until the pod is deleted.
 - Isolation uses a Kubernetes NetworkPolicy, and those only add up. In a namespace whose own policy
-  allows some traffic, as `ml-lab` does between its pods, that traffic stays allowed for a marked pod.
+  allows some traffic, that traffic stays allowed for a marked pod. `ml-lab` and `demo` avoid this by
+  denying everything and allowing only pods without the `falco` label.
 - Refused or blocked connections do not trigger the pool-port rule.
 - A pod with no resources set cannot have a CPU limit added in place.
 - Evidence includes the pod definition, with any values written directly into its environment.

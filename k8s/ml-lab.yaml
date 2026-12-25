@@ -14,7 +14,14 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata: {name: lab-only, namespace: ml-lab}
 spec:
-  podSelector: {}
+  podSelector: {matchExpressions: [{key: falco, operator: DoesNotExist}]}   # a marked pod loses this permission
   policyTypes: [Ingress, Egress]
   ingress: [{from: [{podSelector: {}}]}]
   egress: [{to: [{podSelector: {}}]}]      # other lab pods by address; not even name lookups leave
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: nothing-by-default, namespace: ml-lab}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
